@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quizzin’</title>
+<meta name="description" content="Quizzin’ by Revelation Studios. Make quizzes with pictures, timers and themes, share them with a link, and collect results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0b'/%3E%3Ctext x='32' y='54' font-family='Arial Black,Impact,sans-serif' font-size='40' text-anchor='middle' fill='%239BE22D'%3EQ%3C/text%3E%3Cpath d='M17 17 L20 5 L27 11 L32 3 L37 11 L44 5 L47 17 Z' fill='%23F2C230'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;500;600;700;800;900&family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rs-lime:#9BE22D; --rs-gold:#F2C230; --rs-ink:#0b0b0b;
+  --display:"Rubik Wet Paint","Permanent Marker",Impact,"Arial Black",sans-serif;
+  --bg:#f4f4ee; --card:#fff; --text:#141414; --muted:#5f6159; --line:#d9dad2; --field:#f6f6f0;
+  --accent:#9BE22D; --on-accent:#0b0b0b; --accent-ink:#2f6a00; --accent-soft:#effbd9; --brand-ink:#2f6a00;
+  --bw:2px; --card-border:#0b0b0b; --shadow:4px 4px 0 #0b0b0b; --btn-border:#0b0b0b; --btn-shadow:2px 2px 0 #0b0b0b;
+  --primary-border:#0b0b0b; --sel-border:#0b0b0b; --sel-shadow:3px 3px 0 #0b0b0b; --radius:14px;
+  --good:#1f7a1f; --good-bg:#e3f6d5; --bad:#c81e1e; --bad-bg:#fde2e2; --warn-bg:#fdf3cf; --warn-text:#5c3d00;
+  --font-title:"Inter",system-ui,sans-serif; --font-prompt:"Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.45;-webkit-text-size-adjust:100%;transition:background-color .2s,color .2s}
+body.dark{color-scheme:dark}
+input,textarea,select,button{font:inherit;color:inherit}
+::placeholder{color:var(--muted);opacity:.85}
+img{max-width:100%}
+h1,h2,h3{line-height:1.2}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.center{text-align:center}
+.hidden{display:none!important}
+
+/* ---------- brand chrome (always Revelation colors) ---------- */
+.logo{position:relative;display:inline-flex;align-items:center;padding-top:6px;text-decoration:none;flex:none}
+.logo-word{font-family:var(--display);color:var(--rs-lime);font-size:1.8rem;line-height:1;letter-spacing:.01em;white-space:nowrap}
+.crown{position:absolute;left:-7px;top:-5px;width:24px;height:auto;transform:rotate(-16deg)}
+.logo::after{content:"";position:absolute;right:-16px;top:4px;width:16px;height:18px;pointer-events:none;
+  background:radial-gradient(circle at 30% 25%,var(--rs-lime) 2.2px,transparent 2.8px),radial-gradient(circle at 75% 55%,var(--rs-lime) 1.6px,transparent 2.1px),radial-gradient(circle at 45% 85%,var(--rs-gold) 1.4px,transparent 1.9px),radial-gradient(circle at 90% 15%,var(--rs-gold) 1px,transparent 1.5px)}
+.tagline{color:var(--rs-gold);font-size:.66rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;font-family:"Inter",system-ui,sans-serif}
+.brandbar{background:var(--rs-ink)}
+.brandbar .in{max-width:700px;margin:0 auto;display:flex;align-items:center;gap:1.7rem;padding:.55rem 1rem .6rem}
+.brandfoot{text-align:center;color:var(--muted);font-size:.8rem;margin:2.2rem 0 0}
+.brandfoot b{font-family:var(--display);color:var(--brand-ink);font-weight:400;font-size:1.05rem;letter-spacing:.01em}
+.topbar{position:sticky;top:0;z-index:20;background:var(--rs-ink);color:#fff;font-family:"Inter",system-ui,sans-serif}
+.tb-row{display:flex;align-items:center;gap:.4rem 1.7rem;padding:.5rem 1rem .5rem;flex-wrap:wrap}
+.saved{font-size:.78rem;color:#9d9e95}
+.topbar-actions{margin-left:auto;display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+.tbtn{appearance:none;border:2px solid transparent;background:transparent;color:#fff;padding:.4rem .95rem;border-radius:999px;font-weight:700;font-size:.93rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.35rem}
+.tbtn:hover{background:rgba(255,255,255,.13)}
+.tbtn.outline{border-color:#fff}
+.tbtn.primary{background:var(--rs-lime);border-color:var(--rs-lime);color:var(--rs-ink)}
+.tbtn.primary:hover{background:#b2ef55}
+.tabs{display:flex;justify-content:center;gap:.15rem;overflow-x:auto;padding:0 .5rem;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:none;background:none;color:#b9bab1;padding:.5rem .95rem .6rem;font-weight:700;font-size:.92rem;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;display:inline-flex;align-items:center;gap:.4rem}
+.tab:hover{color:#fff}
+.tab.on{color:#fff;border-bottom-color:var(--rs-lime)}
+.count{background:var(--rs-lime);color:var(--rs-ink);border-radius:999px;font-size:.72rem;padding:.05rem .45rem;font-weight:800}
+
+/* ---------- themed buttons ---------- */
+.btn{appearance:none;border:var(--bw) solid var(--btn-border);background:var(--card);color:var(--text);padding:.5rem 1rem;border-radius:999px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;font-size:.95rem;box-shadow:var(--btn-shadow);transition:transform .08s,box-shadow .08s,background-color .15s,filter .15s;white-space:nowrap}
+body.bold .btn:hover:not(:disabled){transform:translate(-1px,-1px)}
+body.bold .btn:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+body.soft .btn:hover:not(:disabled){background:var(--field)}
+.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--primary-border)}
+body.soft .btn.primary:hover:not(:disabled){background:var(--accent);filter:brightness(1.07)}
+.btn.danger{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn.danger-ghost{color:var(--bad)}
+.btn.small{padding:.22rem .7rem;font-size:.84rem}
+.btn.big{width:100%;padding:.85rem;font-size:1.05rem}
+.linkbtn{border:none;background:none;color:var(--accent-ink);font-weight:700;cursor:pointer;padding:.25rem 0;font-size:inherit;text-decoration:none}
+.linkbtn:hover{text-decoration:underline}
+.icon{border:none;background:transparent;min-width:34px;height:34px;padding:0 .55rem;border-radius:999px;cursor:pointer;color:var(--muted);font-size:.9rem;font-weight:600;flex:none}
+.icon:hover:not(:disabled){background:var(--field);color:var(--text)}
+.icon:disabled{opacity:.3;cursor:default}
+.icon.danger:hover:not(:disabled){background:var(--bad-bg);color:var(--bad)}
+.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem;align-items:center}
+.row.end{justify-content:flex-end}
+.row.center{justify-content:center}
+
+/* ---------- cards + fields ---------- */
+.wrap{max-width:800px;margin:0 auto;padding:1.2rem 1rem 3rem}
+.wrap.home{max-width:1080px}
+.card{background:var(--card);border:var(--bw) solid var(--card-border);border-radius:var(--radius);padding:1.1rem 1.25rem;margin:0 0 1rem;box-shadow:var(--shadow)}
+h2.sec{font-family:var(--font-title);font-size:1.08rem;margin:0 0 .75rem}
+.hint{font-size:.82rem;color:var(--muted);margin:.45rem 0 0}
+.hint-inline{font-weight:400;color:var(--muted);font-size:.8rem}
+.field-input,.grid input,.pts input,.maxlen input,.grade input,select.sel,.sec-tools input,.sec-tools select{background:var(--field);border:2px solid var(--line);border-radius:10px;padding:.5rem .65rem;outline:none;color:var(--text)}
+.field-input{width:100%}
+.field-input:focus,.grid input:focus,.pts input:focus,.maxlen input:focus,.grade input:focus,.sec-tools input:focus,.sec-tools select:focus{border-color:var(--accent-ink)}
+.note{border-radius:10px;padding:.65rem .85rem;font-size:.9rem;margin:.6rem 0;background:var(--field);border:1px solid var(--line)}
+.note.warn{background:var(--warn-bg);color:var(--warn-text);border-color:transparent}
+.note.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.chip{display:inline-block;border-radius:999px;padding:.1rem .6rem;font-size:.78rem;font-weight:700;white-space:nowrap}
+.chip.good{background:var(--good-bg);color:var(--good)}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.warn{background:var(--warn-bg);color:var(--warn-text)}
+.chip.plain{background:var(--field);color:var(--muted);border:1px solid var(--line)}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:1.5rem;align-items:center;padding:1.6rem 1.6rem;border-top:10px solid var(--accent)}
+.hero h1{font-family:"Bungee",Impact,sans-serif;font-weight:400;font-size:2rem;margin:0 0 .5rem;letter-spacing:.01em}
+.hero p{margin:0;color:var(--muted);font-size:1.02rem}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.6rem}
+.steps li{display:flex;gap:.75rem;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:.65rem .8rem}
+.steps .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--rs-ink);color:var(--rs-lime);font-family:"Bungee",Impact,sans-serif;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.steps b{display:block}
+.steps span{font-size:.86rem;color:var(--muted)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin:1.8rem 0 .8rem}
+.sec-head h2{margin:0;font-size:1.3rem;font-weight:800;display:flex;align-items:center;gap:.5rem}
+.sec-tools{display:flex;gap:.5rem;flex-wrap:wrap}
+.sec-tools input{min-width:220px}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.9rem}
+.tpl{appearance:none;text-align:left;cursor:pointer;background:var(--card);border:var(--bw) solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:0;overflow:hidden;display:flex;flex-direction:column;transition:transform .1s}
+.tpl:hover{transform:translate(-2px,-2px)}
+.tpl-prev{height:96px;padding:.7rem;display:flex;align-items:flex-end;position:relative}
+.tpl-mini{display:block;width:100%;border-radius:8px;padding:.45rem .55rem;border:2px solid}
+.tpl-bar{display:block;height:6px;width:40%;border-radius:4px;margin-bottom:.35rem}
+.tpl-ttl{display:block;font-size:.95rem;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpl-body{padding:.65rem .8rem .8rem}
+.tpl-body b{display:block;font-size:.98rem}
+.tpl-body span{display:block;font-size:.8rem;color:var(--muted);margin-top:.15rem}
+.tpl.blank .tpl-prev{background:var(--field);align-items:center;justify-content:center;font-size:2.4rem;font-weight:300;color:var(--muted)}
+.quiz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem}
+.qc{background:var(--card);border:var(--bw) solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.qc-top{height:92px;position:relative;display:flex;align-items:flex-end;padding:.65rem .75rem;cursor:pointer;overflow:hidden}
+.qc-top img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qc-bar{position:absolute;left:0;right:0;top:0;height:8px}
+.qc-ttl{position:relative;font-size:1rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qc-body{padding:.75rem .85rem .85rem;display:flex;flex-direction:column;gap:.35rem;flex:1}
+.qc-name{font-weight:800;font-size:1.02rem;cursor:pointer;word-break:break-word}
+.qc-meta{font-size:.8rem;color:var(--muted)}
+.qc-actions{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:auto;padding-top:.4rem}
+.qc-more{display:flex;gap:.45rem;align-items:center;font-size:.82rem}
+.danger-link{color:var(--bad)}
+.empty{padding:2rem 1rem;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:var(--radius)}
+.home-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.8rem}
+.home-cols .card{margin:0}
+.rr{list-style:none;margin:0;padding:0}
+.rr li{display:flex;align-items:center;gap:.7rem;padding:.55rem 0;border-bottom:1px solid var(--line);cursor:pointer}
+.rr li:last-child{border-bottom:none}
+.rr .who{flex:1;min-width:0}
+.rr .who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr .who span{font-size:.8rem;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr .pct{font-weight:800;white-space:nowrap}
+.tips ul{margin:.2rem 0 0;padding-left:1.15rem}
+.tips li{margin:.35rem 0}
+
+/* ---------- editor ---------- */
+.title-card{padding:0;overflow:hidden;border-top:10px solid var(--accent)}
+.title-card.has-banner{border-top:var(--bw) solid var(--card-border)}
+.title-in{padding:1rem 1.25rem 1.1rem}
+.banner{aspect-ratio:4/1;background:var(--field);overflow:hidden}
+.banner img{width:100%;height:100%;object-fit:cover;display:block}
+.banner.big{border-radius:10px;border:1px solid var(--line);margin-bottom:.3rem}
+.title-input{font-family:var(--font-title);font-size:1.7rem;font-weight:800;border:none;border-bottom:2px solid transparent;width:100%;padding:.2rem 0;outline:none;background:transparent;letter-spacing:-.01em;color:var(--text)}
+.title-input:hover{border-bottom-color:var(--line)}
+.desc-input{width:100%;border:none;border-bottom:1px solid var(--line);padding:.5rem .1rem;resize:none;outline:none;background:transparent;margin-top:.4rem;overflow:hidden;color:var(--text)}
+.title-input:focus,.desc-input:focus,.qtext:focus,.opt-input:focus{border-bottom:2px solid var(--accent-ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.9rem}
+.grid label{display:flex;flex-direction:column;font-weight:700;font-size:.92rem;gap:.3rem}
+.grid input{width:100%}
+.checks{display:flex;flex-direction:column;gap:.55rem}
+.check{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--accent-ink);margin:.15rem 0 0;flex:none}
+.check span b{display:block}
+.check span small{color:var(--muted);font-size:.82rem}
+.qcard{transition:border-color .15s}
+.qcard:focus-within{border-left:8px solid var(--accent);padding-left:calc(1.25rem - 6px)}
+.qcard.has-err{border-color:var(--bad)}
+.qcard.drop{outline:3px dashed var(--accent-ink);outline-offset:3px}
+.qhead{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.qnum{background:var(--rs-ink);color:var(--rs-lime);font-family:"Bungee",Impact,sans-serif;border-radius:999px;min-width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;padding:0 .55rem}
+.qhead select{border:2px solid var(--line);border-radius:10px;padding:.3rem .5rem;background:var(--field);cursor:pointer;font-weight:600;color:var(--text)}
+.pts{margin-left:auto;font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.4rem}
+.pts input{width:4.4rem;padding:.25rem .45rem}
+.qtext{width:100%;border:none;border-bottom:1px solid var(--line);background:var(--field);border-radius:10px 10px 0 0;padding:.7rem .8rem;font-size:1.05rem;margin:.7rem 0 .5rem;resize:none;outline:none;overflow:hidden;color:var(--text);font-family:var(--font-prompt)}
+.qimg-add{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.05rem 0 .55rem;font-size:.9rem}
+.qimg{margin:.2rem 0 .7rem;position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.qimg img{max-height:320px;display:block;margin:0 auto}
+.qimg-actions{position:absolute;top:.5rem;right:.5rem;display:flex;gap:.35rem}
+.opt-row{display:flex;align-items:flex-start;gap:.5rem;margin:.25rem 0}
+.opt-row .mark{width:20px;height:20px;accent-color:var(--accent-ink);flex:none;cursor:pointer;margin:.55rem 0 0}
+.opt-input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--line);padding:.45rem .2rem;outline:none;background:transparent;resize:none;overflow:hidden;line-height:1.4;color:var(--text)}
+.opt-row .icon{margin-top:.15rem}
+.ok-mark{width:20px;text-align:center;color:var(--good);font-weight:900;flex:none;margin-top:.45rem}
+.sa-input{flex:1;min-width:0;border:none;border-bottom:1px solid var(--line);padding:.45rem .2rem;outline:none;background:transparent;color:var(--text)}
+.sa-input:focus{border-bottom:2px solid var(--accent-ink)}
+.la-fake{border-bottom:1px dashed var(--line);color:var(--muted);padding:.5rem .2rem 1.6rem;font-size:.95rem}
+.maxlen{display:flex;align-items:center;gap:.5rem;margin-top:.7rem;font-size:.9rem;color:var(--muted);flex-wrap:wrap}
+.maxlen input{width:6.5rem;padding:.3rem .5rem}
+.qerr{color:var(--bad);font-size:.88rem;font-weight:700;margin:.6rem 0 0}
+.qactions{display:flex;justify-content:flex-end;gap:.2rem;border-top:1px solid var(--line);margin-top:.8rem;padding-top:.5rem;flex-wrap:wrap}
+.add-row{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin:1.2rem 0}
+.foot{text-align:center;margin-top:1.5rem}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:.7rem}
+.swatch{appearance:none;border:2px solid var(--line);border-radius:12px;padding:.55rem;cursor:pointer;display:flex;flex-direction:column;gap:.45rem;text-align:left}
+.swatch.on{outline:3px solid var(--accent-ink);outline-offset:2px}
+.sw-card{display:block;border:2px solid;border-radius:8px;padding:.45rem;height:54px}
+.sw-bar{display:block;height:8px;width:55%;border-radius:4px;margin-bottom:.4rem}
+.sw-line{display:block;height:5px;border-radius:3px;margin:.25rem 0}
+.sw-line.short{width:60%}
+.sw-name{font-weight:700;font-size:.85rem}
+.accent-row{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+input[type=color]{width:58px;height:42px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--field);cursor:pointer}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.seg-btn{appearance:none;border:2px solid var(--line);background:var(--field);border-radius:12px;padding:.8rem .9rem;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.2rem}
+.seg-btn span{font-size:.82rem;color:var(--muted)}
+.seg-btn.on,.font-opt.on{border-color:var(--accent-ink);background:var(--accent-soft)}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:.6rem}
+.font-opt{appearance:none;border:2px solid var(--line);background:var(--field);border-radius:12px;padding:.7rem .5rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.fo-title{font-size:1.9rem;line-height:1.15}
+.fo-name{font-size:.8rem;color:var(--muted);font-weight:600}
+.resp-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:.6rem}
+.resp-sum div{background:var(--field);border-radius:12px;padding:.7rem .9rem;border:1px solid var(--line)}
+.resp-sum b{display:block;font-size:1.5rem;font-family:var(--font-title)}
+.resp-sum span{font-size:.8rem;color:var(--muted)}
+.resp-row{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.resp-main{flex:1;min-width:180px}
+.resp-name{font-weight:800;font-size:1.05rem;word-break:break-word}
+.resp-meta{font-size:.82rem;color:var(--muted);margin:.1rem 0 .25rem}
+.resp-main .chip{margin:.1rem .25rem 0 0}
+.resp-score{font-family:var(--font-title);font-weight:800;font-size:1.3rem;white-space:nowrap;text-align:right}
+.resp-score small{display:block;font-size:.8rem;color:var(--muted);font-family:var(--font-body);font-weight:600}
+.dscore{font-size:1.05rem;margin:.5rem 0 .4rem;font-weight:700;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.dscore .big{font-size:1.9rem;font-family:var(--font-title)}
+.grade{display:inline-flex;align-items:center;gap:.4rem;margin-top:.45rem;font-weight:700;font-size:.9rem}
+.grade input{width:4.6rem;padding:.3rem .5rem}
+.longans{white-space:pre-wrap;display:block;background:var(--field);border-radius:8px;padding:.5rem .7rem;margin-top:.3rem;color:var(--text);word-break:break-word}
+.rimg{max-height:140px;border-radius:8px;margin:.35rem 0;display:block}
+.lbl{font-weight:700;color:var(--muted)}
+.share-sec{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:.8rem 0;background:var(--field)}
+.share-sec h3{margin:0 0 .35rem;font-size:1rem}
+.linkbox{width:100%;border:2px solid var(--line);border-radius:10px;padding:.6rem .7rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.76rem;word-break:break-all;resize:none;background:var(--card);outline:none;color:var(--text)}
+
+/* ---------- modal + toast ---------- */
+.overlay{position:fixed;inset:0;background:rgba(11,11,11,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.modal{background:var(--card);color:var(--text);border:var(--bw) solid var(--card-border);border-radius:16px;max-width:520px;width:100%;padding:1.3rem 1.4rem;box-shadow:var(--shadow),0 20px 50px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal.wide{max-width:740px}
+.modal h2{margin:.1rem 0 .6rem;font-family:var(--font-title);font-size:1.25rem}
+.modal p{margin:.5rem 0}
+.modal.zoom{max-width:min(96vw,1100px);padding:.6rem}
+.modal.zoom img{display:block;max-height:84vh;margin:0 auto;border-radius:8px}
+.warn-icon{width:46px;height:46px;border-radius:50%;background:var(--rs-gold);border:2px solid var(--rs-ink);color:var(--rs-ink);font-family:"Bungee",Impact,sans-serif;font-size:1.4rem;display:flex;align-items:center;justify-content:center;margin-bottom:.6rem}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--rs-ink);color:#fff;border:2px solid var(--rs-lime);padding:.6rem 1.05rem;border-radius:12px;font-size:.95rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:100;max-width:90vw;text-align:center;font-family:"Inter",system-ui,sans-serif}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.good{border-color:#4ade80}
+#toast.bad{border-color:#f87171}
+
+/* ---------- quiz taker ---------- */
+.taker{max-width:700px;margin:0 auto;padding:1.1rem 1rem 3rem}
+.preview-bar{background:var(--warn-bg);color:var(--warn-text);border:2px solid var(--rs-gold);border-radius:12px;padding:.55rem .85rem;font-size:.88rem;margin-bottom:1rem}
+.preview-bar a{color:inherit;font-weight:800}
+.intro{padding:0;overflow:hidden;border-top:10px solid var(--accent)}
+.intro.has-banner{border-top:var(--bw) solid var(--card-border)}
+.intro .in{padding:1.1rem 1.25rem 1.3rem}
+.intro h1{margin:.25rem 0 .55rem;font-family:var(--font-title);font-size:1.75rem;letter-spacing:.005em}
+.intro h3{margin:1.2rem 0 .3rem;font-weight:800}
+.desc{white-space:pre-wrap}
+.rules{padding-left:1.2rem;margin:.3rem 0}
+.rules li{margin:.45rem 0}
+.rules li::marker{color:var(--accent-ink)}
+.field{display:flex;flex-direction:column;gap:.35rem;font-weight:700;margin:1.3rem 0 1.1rem}
+.field input{border:2px solid var(--line);background:var(--field);border-radius:12px;padding:.7rem .9rem;font-size:1rem;outline:none;font-weight:400;color:var(--text)}
+.field input:focus{border-color:var(--sel-border);box-shadow:0 0 0 3px var(--accent-soft)}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin:.2rem 0 .7rem}
+.qtitle{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-title)}
+.timer,.qtimer{font-variant-numeric:tabular-nums;font-weight:800;background:var(--card);border:var(--bw) solid var(--btn-border);padding:.2rem .7rem;border-radius:999px;white-space:nowrap;font-family:"Inter",system-ui,sans-serif}
+.qtimer{font-size:.85rem;padding:.1rem .6rem}
+.timer.low,.qtimer.low{background:var(--rs-gold);color:var(--rs-ink);border-color:var(--rs-ink)}
+.timer.crit,.qtimer.crit{background:var(--bad);color:#fff;border-color:var(--bad)}
+.progress{height:12px;background:var(--card);border:var(--bw) solid var(--card-border);border-radius:99px;overflow:hidden;margin-bottom:1.1rem}
+body.soft .progress{border:none;background:var(--line);height:8px}
+.progress>div{height:100%;background:var(--accent);transition:width .3s}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:.6rem;color:var(--muted);font-size:.9rem;font-weight:600;flex-wrap:wrap}
+.qprompt{font-family:var(--font-prompt);font-size:1.28rem;font-weight:800;margin:.5rem 0 1.05rem;white-space:pre-wrap;letter-spacing:-.005em;word-break:break-word}
+.qimage{margin:0 0 1rem;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--field);cursor:zoom-in}
+.qimage img{display:block;max-height:380px;margin:0 auto}
+.noselect{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.noselect input,.noselect textarea{-webkit-user-select:text;user-select:text}
+.multi-hint{margin:-.35rem 0 .45rem;color:var(--muted);font-size:.9rem;font-weight:600}
+.choice{position:relative;display:flex;align-items:center;gap:.8rem;border:2px solid var(--line);border-radius:12px;padding:.85rem 1rem;margin:.6rem 0;cursor:pointer;background:var(--card);transition:border-color .12s,background-color .12s,box-shadow .12s,transform .08s}
+.choice:hover{border-color:var(--muted)}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);flex:none;position:relative;background:var(--card)}
+.choices.multi .dot{border-radius:6px}
+.choice .ctext{white-space:pre-wrap;word-break:break-word}
+.choice.sel{border-color:var(--sel-border);background:var(--accent-soft);box-shadow:var(--sel-shadow)}
+body.bold .choice.sel{transform:translate(-1px,-1px)}
+.choice.sel .dot{border-color:var(--sel-border);background:var(--accent)}
+.choice.sel .dot::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--on-accent)}
+.choices.multi .choice.sel .dot::after{inset:auto;left:6px;top:2px;width:6px;height:11px;border:solid var(--on-accent);border-width:0 3px 3px 0;border-radius:0;background:none;transform:rotate(45deg)}
+.choice input:focus-visible + .dot{outline:3px solid var(--accent-ink);outline-offset:3px}
+.answer-input{width:100%;font-size:1.1rem;padding:.8rem 1rem;border:2px solid var(--line);border-radius:12px;outline:none;background:var(--field);color:var(--text)}
+.answer-input:focus{border-color:var(--sel-border);box-shadow:0 0 0 3px var(--accent-soft)}
+.answer-input.long{resize:vertical;min-height:170px;line-height:1.5;font-size:1.02rem}
+.counter{text-align:right;font-size:.8rem;color:var(--muted);margin-top:.3rem}
+.qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:1.3rem;gap:1rem}
+.result{text-align:center}
+.result h1{margin:.25rem 0 .9rem;font-family:var(--font-title);font-size:1.6rem}
+.result h3{text-align:left;margin:1.3rem 0 .2rem;font-weight:800}
+.upper{text-transform:uppercase;letter-spacing:.1em;margin:0;font-weight:700}
+.pill{display:inline-block;background:var(--rs-gold);color:var(--rs-ink);border:2px solid var(--rs-ink);border-radius:999px;padding:.25rem .8rem;font-size:.85rem;font-weight:800;margin:0 0 .9rem}
+.score .big{font-family:var(--font-title);font-size:3.4rem;line-height:1;font-weight:900}
+.score .of{font-size:1.4rem;color:var(--muted);margin-left:.35rem;font-weight:700}
+body.bold .score.good .big{text-shadow:4px 4px 0 var(--accent)}
+body.soft .score.good .big{color:var(--accent-ink)}
+.score.bad .big{color:var(--bad)}
+.pct{font-size:1.1rem;color:var(--muted);margin-top:.35rem;font-weight:700}
+.pending-note{font-size:.9rem;color:var(--warn-text);background:var(--warn-bg);display:inline-block;border-radius:999px;padding:.25rem .8rem;margin-top:.6rem;font-weight:600}
+.verdict{display:inline-block;margin-top:.9rem;padding:.4rem 1rem;border-radius:999px;font-weight:800;border:2px solid var(--primary-border)}
+.verdict.good{background:var(--accent);color:var(--on-accent)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+.verdict.pend{background:var(--warn-bg);color:var(--warn-text);border-color:transparent}
+.verdict span{font-weight:600;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin:1.3rem 0 .5rem;text-align:left}
+.stats div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem}
+.stats dt{font-size:.78rem;color:var(--muted);font-weight:600}
+.stats dd{margin:.1rem 0 0;font-weight:800}
+.review{list-style:none;padding:0;text-align:left;margin:.4rem 0 1rem}
+.review li{display:flex;gap:.7rem;padding:.75rem .1rem;border-bottom:1px solid var(--line)}
+.review .mark{flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:.85rem;border:2px solid var(--sel-border)}
+.review li.ok .mark{background:var(--accent);color:var(--on-accent)}
+.review li.no .mark{background:var(--bad);color:#fff;border-color:var(--bad)}
+.review li.pend .mark,.review li.part .mark{background:var(--warn-bg);color:var(--warn-text);border-color:transparent}
+.review .rv{flex:1;min-width:0}
+.rq{font-weight:700;white-space:pre-wrap;word-break:break-word}
+.ra{color:var(--muted);font-size:.9rem;margin-top:.2rem;word-break:break-word}
+.codebox{margin:1.2rem 0 .3rem;text-align:left}
+.codebox label{font-weight:800;font-size:.92rem;display:block;margin-bottom:.3rem}
+.codebox textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.74rem;background:var(--field);border:2px solid var(--line);border-radius:10px;padding:.55rem;color:var(--text);resize:none;word-break:break-all;outline:none}
+
+/* ---------- calculator ---------- */
+body.has-calc .taker{padding-bottom:6.5rem}
+@media (min-width:900px){body.calc-open .taker{margin-left:auto;margin-right:max(366px,calc(50vw - 350px))}}
+.calc-fab{position:fixed;right:18px;bottom:18px;z-index:40;appearance:none;display:inline-flex;align-items:center;gap:.45rem;border:var(--bw) solid var(--primary-border);background:var(--accent);color:var(--on-accent);padding:.6rem 1.05rem;border-radius:999px;font-weight:800;font-size:.95rem;cursor:pointer;box-shadow:var(--btn-shadow),0 6px 18px rgba(0,0,0,.18);font-family:"Inter",system-ui,sans-serif}
+.calc-fab svg{width:18px;height:18px}
+.calc{position:fixed;right:18px;bottom:76px;z-index:40;width:300px;background:var(--card);color:var(--text);border:var(--bw) solid var(--card-border);border-radius:16px;box-shadow:var(--shadow),0 18px 40px rgba(0,0,0,.22);padding:.7rem;font-family:"Inter",system-ui,sans-serif}
+.calc.sci{width:330px}
+.calc-head{display:flex;align-items:center;gap:.5rem;margin-bottom:.55rem}
+.calc-head b{flex:1;font-size:.95rem}
+.calc-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--field)}
+.calc-seg button{appearance:none;border:none;background:none;padding:.25rem .65rem;font-size:.76rem;font-weight:800;cursor:pointer;color:var(--muted)}
+.calc-seg button.on{background:var(--accent);color:var(--on-accent)}
+.calc-x{appearance:none;border:none;background:none;cursor:pointer;width:30px;height:30px;border-radius:50%;color:var(--muted);font-size:.95rem}
+.calc-x:hover{background:var(--field);color:var(--text)}
+.calc-screen{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:.45rem .7rem .5rem;margin-bottom:.55rem;text-align:right}
+.calc-top{font-size:.82rem;color:var(--muted);min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calc-main{font-size:1.75rem;font-weight:800;white-space:nowrap;overflow-x:auto;scrollbar-width:none;font-variant-numeric:tabular-nums;line-height:1.25}
+.calc-main::-webkit-scrollbar{display:none}
+.calc-main.err{color:var(--bad);font-size:1.1rem;line-height:2}
+.calc-keys,.calc-sci{display:grid;grid-template-columns:repeat(4,1fr);gap:.38rem}
+.calc-sci{margin-bottom:.38rem}
+.ck{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;height:44px;font-size:1.08rem;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .05s,background-color .1s}
+.ck:hover{background:var(--field)}
+.ck:active{transform:scale(.95)}
+.ck.op{background:var(--accent-soft);color:var(--accent-ink);font-size:1.2rem}
+.ck.eq{background:var(--accent);color:var(--on-accent);border-color:var(--primary-border);font-size:1.25rem}
+.ck.fn{font-size:.86rem;background:var(--field)}
+.ck.on{background:var(--accent);color:var(--on-accent)}
+.calc-sci .ck{height:38px}
+.seg.seg3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:560px){
+  .calc,.calc.sci{left:8px;right:8px;width:auto;bottom:70px;max-height:72vh;overflow:auto}
+  .calc-fab{right:12px;bottom:12px}
+}
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding:1.2rem}
+  .home-cols{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap,.taker{padding:.85rem .75rem 3rem}
+  .card{padding:1rem}
+  .qcard:focus-within{padding-left:calc(1rem - 6px)}
+  .title-in,.intro .in{padding:.9rem 1rem 1rem}
+  .title-input{font-size:1.4rem}
+  .qprompt{font-size:1.15rem}
+  .hero h1{font-size:1.55rem}
+  .logo-word{font-size:1.55rem}
+  .topbar-actions{margin-left:0;width:100%}
+  .tbtn{padding:.35rem .7rem;font-size:.86rem}
+  .brandbar .in{gap:1.5rem}
+  .tagline{font-size:.6rem;letter-spacing:.14em}
+  .stats{grid-template-columns:1fr}
+  .sec-tools,.sec-tools input{width:100%;min-width:0}
+  .seg{grid-template-columns:1fr}
+  .tpl-grid{grid-template-columns:repeat(2,1fr);gap:.7rem}
+  .tpl-prev{height:78px}
+  .tpl-body span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+// A clean copy of this page, made before anything is drawn. Used to build quiz files.
+const SOURCE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const SCR = 'scr' + 'ipt';
+const EMBED_ID = 'qz-' + 'embed';
+
+/* =========================================================
+   Helpers
+   ========================================================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const app = $('#app');
+const modalRoot = $('#modal-root');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+function uid(n){ const a = 'abcdefghijkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < (n || 8); i++) s += a[rnd(a.length)]; return s; }
+function shuffle(arr){ for (let i = arr.length - 1; i > 0; i--){ const j = rnd(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+function clampInt(v, min, max){ let n = parseInt(v, 10); if (isNaN(n)) n = min; return Math.max(min, Math.min(max, n)); }
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function fmtDur(ms){
+  let s = Math.max(0, Math.round((ms || 0) / 1000));
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  if (h) return h + 'h ' + m + 'm';
+  if (m) return m + 'm ' + s + 's';
+  return s + 's';
+}
+function fmtClock(ms){ let s = Math.max(0, Math.ceil(ms / 1000)); const m = Math.floor(s / 60); s %= 60; return m + ':' + String(s).padStart(2, '0'); }
+function fmtDate(ts){ try { return new Date(ts).toLocaleString(undefined, {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'}); } catch (e){ return String(new Date(ts)); } }
+function fmtDay(ts){ try { return new Date(ts).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}); } catch (e){ return ''; } }
+const slug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'quiz';
+const baseUrl = () => location.href.split('#')[0];
+const isImgFile = f => f && /^image\//.test(f.type);
+
+const ls = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e){ return false; } },
+  del(k){ try { localStorage.removeItem(k); } catch (e){} }
+};
+
+/* Saved quizzes and responses live in IndexedDB (room for pictures).
+   Falls back to localStorage if IndexedDB is blocked. */
+const DB = (() => {
+  const STORES = {quizzes:'id', responses:'rid', kv:'k'};
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      try {
+        const r = indexedDB.open('quizzin', 1);
+        r.onupgradeneeded = () => { const d = r.result; for (const s in STORES) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath: STORES[s]}); };
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.onblocked = () => rej(new Error('blocked'));
+      } catch (e){ rej(e); }
+    }).catch(() => null);
+    return dbp;
+  }
+  const lsKey = s => 'qz_db_' + s;
+  const lsMap = s => ls.get(lsKey(s), {}) || {};
+  function run(d, store, mode, fn){
+    return new Promise((res, rej) => {
+      const t = d.transaction(store, mode), req = fn(t.objectStore(store));
+      let out;
+      req.onsuccess = () => { out = req.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+      t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  }
+  return {
+    get: (st, k) => open().then(d => d ? run(d, st, 'readonly', s => s.get(k)) : lsMap(st)[k]),
+    put: (st, v) => open().then(d => {
+      if (d) return run(d, st, 'readwrite', s => s.put(v));
+      const m = lsMap(st); m[v[STORES[st]]] = v;
+      if (!ls.set(lsKey(st), m)) throw new Error('quota');
+    }),
+    del: (st, k) => open().then(d => {
+      if (d) return run(d, st, 'readwrite', s => s.delete(k));
+      const m = lsMap(st); delete m[k]; ls.set(lsKey(st), m);
+    }),
+    all: st => open().then(d => d ? run(d, st, 'readonly', s => s.getAll()) : Object.values(lsMap(st)))
+  };
+})();
+
+let toastTimer = 0;
+function toast(msg, kind){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'show' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = kind || ''; }, kind ? 1800 : 2600);
+}
+
+function openModal(html, opts){
+  opts = opts || {};
+  const dismissable = opts.dismissable !== false;
+  modalRoot.innerHTML = '<div class="overlay"><div class="modal' + (opts.wide ? ' wide' : '') + (opts.cls ? ' ' + opts.cls : '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
+  modalRoot.dataset.kind = opts.kind || '';
+  modalRoot._dismiss = dismissable;
+  modalRoot._onClose = opts.onClose || null;
+  const ov = modalRoot.firstElementChild;
+  if (dismissable) ov.addEventListener('click', e => { if (e.target === ov) closeModal(); });
+  return ov.firstElementChild;
+}
+function closeModal(){
+  const cb = modalRoot._onClose;
+  modalRoot.innerHTML = '';
+  modalRoot.dataset.kind = '';
+  modalRoot._dismiss = false;
+  modalRoot._onClose = null;
+  if (cb) cb();
+}
+function confirmBox(title, body, okText, onOk, danger){
+  const m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(body) + '</p>' +
+    '<div class="row end"><button class="btn" data-m="no">Cancel</button>' +
+    '<button class="btn ' + (danger ? 'danger' : 'primary') + '" data-m="yes">' + esc(okText) + '</button></div>');
+  $('[data-m=no]', m).onclick = closeModal;
+  $('[data-m=yes]', m).onclick = () => { closeModal(); onOk(); };
+  $('[data-m=yes]', m).focus();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalRoot._dismiss) closeModal(); });
+
+function copyText(text){
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e){}
+    ta.remove(); return ok;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => fallback());
+  return Promise.resolve(fallback());
+}
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+function autosize(el){ if (!el) return; el.style.height = 'auto'; el.style.height = (el.scrollHeight + (el.offsetHeight - el.clientHeight)) + 'px'; }
+
+/* =========================================================
+   Answer scrambling + encoding
+   ========================================================= */
+function cyrb53(str, seed){
+  seed = seed || 0;
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++){
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+function hashAns(salt, qid, val){ const x = salt + '\u0001' + qid + '\u0001' + val; return cyrb53(x, 7) + '.' + cyrb53(x, 131); }
+// Forgiving typed answers: case, spaces, $ signs, commas in numbers, trailing punctuation, 50 vs 50.00
+function norm(s){
+  s = String(s == null ? '' : s).toLowerCase();
+  if (s.normalize) s = s.normalize('NFKC');
+  s = s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  s = s.replace(/[$€£¥]/g, '');
+  s = s.replace(/(\d),(?=\d{3}(\D|$))/g, '$1');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(/^[\s"'(]+/, '').replace(/[\s"'.!?)]+$/, '');
+  if (/^-?\d+(\.\d+)?%?$/.test(s)){ const pct = s.endsWith('%'); s = String(parseFloat(s)) + (pct ? '%' : ''); }
+  return s;
+}
+function b64e(bytes){
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64d(str){
+  str = str.replace(/-/g, '+').replace(/_/g, '/');
+  while (str.length % 4) str += '=';
+  const bin = atob(str), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const pipeBytes = (bytes, stream) => new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(b => new Uint8Array(b));
+async function encodeObj(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if (typeof CompressionStream === 'function'){
+    try { return 'z' + b64e(await pipeBytes(bytes, new CompressionStream('deflate'))); } catch (e){}
+  }
+  return 'j' + b64e(bytes);
+}
+async function decodeObj(str){
+  const kind = str.charAt(0);
+  let bytes = b64d(str.slice(1));
+  if (kind === 'z'){
+    if (typeof DecompressionStream !== 'function') throw new Error('old-browser');
+    bytes = await pipeBytes(bytes, new DecompressionStream('deflate'));
+  } else if (kind !== 'j') throw new Error('bad');
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+/* =========================================================
+   Themes
+   ========================================================= */
+function hexToRgb(h){ h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return (isNaN(n) || h.length !== 6) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+const rgbToHex = r => '#' + r.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+function mix(a, b, t){ const x = hexToRgb(a), y = hexToRgb(b); return rgbToHex([0, 1, 2].map(i => x[i] + (y[i] - x[i]) * t)); }
+function lum(h){ const c = hexToRgb(h).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+function contrast(a, b){ const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+function readableOn(bg, color, toward){ let c = color; for (let i = 1; i <= 10 && contrast(c, bg) < 4.5; i++) c = mix(color, toward, i / 10); return c; }
+
+const PRESETS = {
+  revelation:{name:'Revelation', bg:'#f4f4ee', card:'#ffffff', text:'#141414', muted:'#5f6159', line:'#d9dad2', field:'#f6f6f0', accent:'#9BE22D', style:'bold'},
+  midnight:{name:'Midnight', dark:true, bg:'#0d0f14', card:'#171a22', text:'#eef0f6', muted:'#9aa0b4', line:'#2a2f3c', field:'#10131a', accent:'#9BE22D', style:'bold'},
+  royal:{name:'Royal', dark:true, bg:'#0f0f0f', card:'#1a1a1a', text:'#f6f1e3', muted:'#aaa597', line:'#34322c', field:'#131313', accent:'#F2C230', style:'bold'},
+  bubblegum:{name:'Bubblegum', bg:'#fff0f6', card:'#ffffff', text:'#3b1027', muted:'#8a5a73', line:'#f6d3e3', field:'#fff7fb', accent:'#ec4899', style:'bold'},
+  classic:{name:'Classic', bg:'#f1f3f9', card:'#ffffff', text:'#1f2333', muted:'#6b7085', line:'#dde1ec', field:'#f7f8fc', accent:'#4f46e5', style:'soft'},
+  ocean:{name:'Ocean', bg:'#e7f2fa', card:'#ffffff', text:'#0f2a3d', muted:'#55718a', line:'#cfe2ef', field:'#f3f9fd', accent:'#0284c7', style:'soft'},
+  forest:{name:'Forest', bg:'#ecf4ec', card:'#ffffff', text:'#15261a', muted:'#5b7060', line:'#d3e4d4', field:'#f4faf4', accent:'#16a34a', style:'soft'},
+  sunset:{name:'Sunset', bg:'#fff1e8', card:'#ffffff', text:'#3a1d0e', muted:'#8a6552', line:'#f6dccb', field:'#fff8f3', accent:'#f97316', style:'soft'},
+  grape:{name:'Grape', bg:'#f3eeff', card:'#ffffff', text:'#24163f', muted:'#6f6287', line:'#e2d9f6', field:'#faf7ff', accent:'#7c3aed', style:'soft'},
+  paper:{name:'Paper', bg:'#f5efe3', card:'#fffdf7', text:'#2b2620', muted:'#7a6f60', line:'#e4dccc', field:'#faf6ee', accent:'#b45309', style:'soft'}
+};
+const FONTS = {
+  clean:{name:'Clean', title:'"Inter",system-ui,sans-serif', prompt:'"Inter",system-ui,sans-serif', body:'"Inter",system-ui,sans-serif'},
+  rounded:{name:'Rounded', title:'"Nunito",system-ui,sans-serif', prompt:'"Nunito",system-ui,sans-serif', body:'"Nunito",system-ui,sans-serif', load:'family=Nunito:wght@400;600;700;800;900'},
+  serif:{name:'Classic serif', title:'"Fraunces",Georgia,serif', prompt:'"Fraunces",Georgia,serif', body:'"Lora",Georgia,serif', load:'family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Lora:wght@400;600;700'},
+  mono:{name:'Typewriter', title:'"Space Mono",ui-monospace,monospace', prompt:'"Space Mono",ui-monospace,monospace', body:'"Space Mono",ui-monospace,monospace', load:'family=Space+Mono:wght@400;700'},
+  hand:{name:'Handwritten', title:'"Patrick Hand",cursive', prompt:'"Patrick Hand",cursive', body:'"Patrick Hand",cursive', load:'family=Patrick+Hand'},
+  block:{name:'Bold block', title:'"Bungee",Impact,sans-serif', prompt:'"Inter",system-ui,sans-serif', body:'"Inter",system-ui,sans-serif'},
+  graffiti:{name:'Graffiti', title:'"Rubik Wet Paint",Impact,sans-serif', prompt:'"Inter",system-ui,sans-serif', body:'"Inter",system-ui,sans-serif'}
+};
+const loadedFonts = new Set();
+function loadFont(key){
+  const f = FONTS[key];
+  if (!f || !f.load || loadedFonts.has(key)) return;
+  loadedFonts.add(key);
+  const l = document.createElement('link');
+  l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?' + f.load + '&display=swap';
+  document.head.appendChild(l);
+}
+const themeDefaults = () => ({preset:'revelation', accent:'', style:'', font:'clean', banner:''});
+function sanitizeTheme(t){
+  t = Object.assign(themeDefaults(), t || {});
+  if (!PRESETS[t.preset]) t.preset = 'revelation';
+  if (!/^#[0-9a-f]{6}$/i.test(t.accent || '')) t.accent = '';
+  if (t.style !== 'bold' && t.style !== 'soft') t.style = '';
+  if (!FONTS[t.font]) t.font = 'clean';
+  t.banner = typeof t.banner === 'string' ? t.banner : '';
+  return t;
+}
+function applyTheme(th){
+  th = sanitizeTheme(th);
+  const P = PRESETS[th.preset], dark = !!P.dark;
+  const bold = (th.style || P.style) === 'bold';
+  const accent = th.accent || P.accent;
+  const outline = dark ? '#000000' : '#0b0b0b';
+  const shadowCol = dark ? mix(accent, P.bg, 0.5) : outline;
+  const F = FONTS[th.font];
+  const v = {
+    '--bg':P.bg, '--card':P.card, '--text':P.text, '--muted':P.muted, '--line':P.line, '--field':P.field,
+    '--accent':accent, '--on-accent': lum(accent) > 0.36 ? '#0b0b0b' : '#ffffff',
+    '--accent-ink': readableOn(P.card, accent, dark ? '#ffffff' : '#000000'),
+    '--accent-soft': mix(P.card, accent, dark ? 0.2 : 0.16),
+    '--brand-ink': dark ? '#9BE22D' : '#2f6a00',
+    '--bw': bold ? '2px' : '1px',
+    '--card-border': bold ? outline : P.line,
+    '--shadow': bold ? '4px 4px 0 ' + shadowCol : (dark ? '0 1px 3px rgba(0,0,0,.45)' : '0 1px 3px rgba(16,24,40,.07)'),
+    '--btn-border': bold ? outline : P.line,
+    '--btn-shadow': bold ? '2px 2px 0 ' + shadowCol : 'none',
+    '--primary-border': bold ? outline : accent,
+    '--sel-border': bold ? outline : accent,
+    '--sel-shadow': bold ? '3px 3px 0 ' + shadowCol : '0 0 0 3px ' + mix(P.card, accent, 0.35),
+    '--radius': bold ? '14px' : '12px',
+    '--good': dark ? '#86efac' : '#1f7a1f', '--good-bg': dark ? 'rgba(74,222,128,.16)' : '#e3f6d5',
+    '--bad': dark ? '#fca5a5' : '#c81e1e', '--bad-bg': dark ? 'rgba(248,113,113,.16)' : '#fde2e2',
+    '--warn-bg': dark ? 'rgba(242,194,48,.16)' : '#fdf3cf', '--warn-text': dark ? '#f6d77a' : '#5c3d00',
+    '--font-title':F.title, '--font-prompt':F.prompt, '--font-body':F.body
+  };
+  for (const k in v) document.body.style.setProperty(k, v[k]);
+  document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('bold', bold);
+  document.body.classList.toggle('soft', !bold);
+  loadFont(th.font);
+}
+
+/* =========================================================
+   Pictures
+   ========================================================= */
+function processImage(file, maxW, maxH){
+  return new Promise((res, rej) => {
+    if (!isImgFile(file)) return rej(new Error('not-image'));
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, maxW / w, maxH / h);
+      const cw = Math.max(1, Math.round(w * sc)), ch = Math.max(1, Math.round(h * sc));
+      const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, cw, ch);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL('image/webp', 0.82);
+      if (out.indexOf('data:image/webp') !== 0){
+        x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#fff'; x.fillRect(0, 0, cw, ch);
+        out = c.toDataURL('image/jpeg', 0.85);
+      }
+      res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('bad-image')); };
+    img.src = url;
+  });
+}
+function pickImageFile(cb){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => { if (inp.files[0]) cb(inp.files[0]); };
+  inp.click();
+}
+function imageLinkModal(title, cb){
+  const m = openModal('<h2>' + esc(title) + '</h2>' +
+    '<p class="muted small">Paste the address of a picture that’s online. (On a computer: right-click the picture, then “Copy image address.”) Pictures from links work in share links.</p>' +
+    '<input class="field-input" id="imgurl" placeholder="https://..." autocomplete="off"><p class="hint" id="imgmsg"></p>' +
+    '<div class="row end"><button class="btn" data-m="no">Cancel</button><button class="btn primary" data-m="yes">Use picture</button></div>');
+  const inp = $('#imgurl', m), msg = $('#imgmsg', m);
+  inp.focus();
+  $('[data-m=no]', m).onclick = closeModal;
+  const go = () => {
+    const u = inp.value.trim();
+    if (!/^https?:\/\/\S+$/i.test(u)){ msg.textContent = 'That doesn’t look like a web address.'; return; }
+    msg.textContent = 'Checking…';
+    const im = new Image();
+    im.onload = () => { closeModal(); cb(u); };
+    im.onerror = () => { msg.textContent = 'Couldn’t load a picture from that address. Make sure it links straight to an image.'; };
+    im.src = u;
+  };
+  $('[data-m=yes]', m).onclick = go;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+}
+
+/* =========================================================
+   Brand
+   ========================================================= */
+const APP_NAME = 'Quizzin’';
+function logoHtml(link){
+  const inner = '<svg class="crown" viewBox="0 0 64 40" aria-hidden="true">' +
+      '<path d="M6 34 L9 10 L22 22 L32 4 L42 22 L55 10 L58 34 Z" fill="#F2C230" stroke="#0b0b0b" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<circle cx="9" cy="9" r="4" fill="#F2C230" stroke="#0b0b0b" stroke-width="2.5"/><circle cx="32" cy="4" r="4" fill="#F2C230" stroke="#0b0b0b" stroke-width="2.5"/><circle cx="55" cy="9" r="4" fill="#F2C230" stroke="#0b0b0b" stroke-width="2.5"/>' +
+    '</svg><span class="logo-word">' + APP_NAME + '</span>';
+  return link ? '<a class="logo" href="#home" aria-label="Quizzin’ home">' + inner + '</a>' : '<span class="logo" aria-label="Quizzin’">' + inner + '</span>';
+}
+const brandBar = () => '<header class="brandbar"><div class="in">' + logoHtml(false) + '<span class="tagline">by Revelation Studios</span></div></header>';
+const brandFoot = () => '<p class="brandfoot"><b>' + APP_NAME + '</b> · a Revelation Studios app</p>';
+
+/* =========================================================
+   Quiz model + templates
+   ========================================================= */
+const TYPES = {mc:'Multiple choice', cb:'Checkboxes', sa:'Typed answer', la:'Long answer'};
+const newQ = type => ({id:uid(6), type:type || 'mc', text:'', image:'', options:['', ''], correct:-1, corrects:[], answers:[''], maxLen:1000, points:1});
+const defaultSettings = () => ({timeLimit:0, perQ:0, leaves:2, pass:0, shuffleQ:false, shuffleC:false, reveal:true, instant:false, retake:false, calc:'off'});
+const newQuiz = () => ({id:uid(10), title:'Untitled quiz', desc:'', theme:themeDefaults(), settings:defaultSettings(), questions:[newQ('mc')], pubs:{}, updated:Date.now()});
+
+function sanitizeQuiz(z){
+  z = z || {};
+  const out = {
+    id: (typeof z.id === 'string' && z.id) ? z.id : uid(10),
+    title: String(z.title == null ? 'Untitled quiz' : z.title),
+    desc: String(z.desc == null ? '' : z.desc),
+    theme: sanitizeTheme(z.theme),
+    settings: Object.assign(defaultSettings(), z.settings || {}),
+    questions: [],
+    pubs: (z.pubs && typeof z.pubs === 'object') ? z.pubs : {},
+    updated: z.updated || Date.now()
+  };
+  const s = out.settings;
+  s.timeLimit = clampInt(s.timeLimit, 0, 3600); s.perQ = clampInt(s.perQ, 0, 3600);
+  s.leaves = clampInt(s.leaves, 0, 20); s.pass = clampInt(s.pass, 0, 100);
+  ['shuffleQ', 'shuffleC', 'reveal', 'instant', 'retake'].forEach(k => { s[k] = !!s[k]; });
+  s.calc = ['off', 'basic', 'sci'].indexOf(s.calc) > -1 ? s.calc : 'off';
+  (Array.isArray(z.questions) ? z.questions : []).forEach(q => {
+    q = q || {};
+    const n = newQ(TYPES[q.type] ? q.type : 'mc');
+    if (typeof q.id === 'string' && q.id) n.id = q.id;
+    n.text = String(q.text || '');
+    n.image = typeof q.image === 'string' ? q.image : '';
+    const opts = Array.isArray(q.options) ? q.options.map(String) : [];
+    while (opts.length < 2) opts.push('');
+    n.options = opts;
+    n.correct = (Number.isInteger(q.correct) && q.correct >= 0 && q.correct < opts.length) ? q.correct : -1;
+    n.corrects = Array.isArray(q.corrects) ? q.corrects.filter(j => Number.isInteger(j) && j >= 0 && j < opts.length) : [];
+    const ans = Array.isArray(q.answers) ? q.answers.map(String) : [];
+    if (!ans.length) ans.push('');
+    n.answers = ans;
+    n.maxLen = clampInt(q.maxLen == null ? 1000 : q.maxLen, 50, 20000);
+    n.points = clampInt(q.points == null ? 1 : q.points, 0, 100);
+    out.questions.push(n);
+  });
+  if (!out.questions.length) out.questions.push(newQ('mc'));
+  return out;
+}
+
+const mkMC = (text, options, correct, extra) => Object.assign(newQ('mc'), {text, options, correct}, extra);
+const mkCB = (text, options, corrects, extra) => Object.assign(newQ('cb'), {text, options, corrects}, extra);
+const mkSA = (text, answers, extra) => Object.assign(newQ('sa'), {text, answers}, extra);
+const mkLA = (text, maxLen, points) => Object.assign(newQ('la'), {text, maxLen, points});
+const mkTF = (text, isTrue) => Object.assign(newQ('mc'), {text, options:['True', 'False'], correct: isTrue ? 0 : 1});
+const mkQuiz = (title, desc, theme, settings, questions) => sanitizeQuiz({id:uid(10), title, desc, theme, settings:Object.assign(defaultSettings(), settings), questions, updated:Date.now()});
+
+const TEMPLATES = [
+  {key:'money', name:'Money Basics', blurb:'Needs vs. wants, saving and percentages.', make: () => mkQuiz('Money Basics',
+    'Read each question carefully. For typed answers, you can type just the number (no $ sign needed).',
+    {preset:'revelation', font:'clean'}, {timeLimit:15, perQ:90, pass:70, shuffleC:true}, [
+      mkMC('Which of these is a NEED, not a want?', ['Concert tickets', 'Rent', 'New sneakers', 'A streaming subscription'], 1),
+      mkSA('If you save $5 every week, how many dollars will you have after 10 weeks?', ['50', 'fifty']),
+      mkCB('Which of these are good ways to save money? Select all that apply.', ['Make a budget', 'Buy things you don’t need because they’re on sale', 'Bring lunch from home instead of buying it', 'Put part of every paycheck into savings'], [0, 2, 3]),
+      mkTF('True or false: a debit card spends money you borrow from the bank.', false),
+      mkSA('A $40 shirt is 25% off. What is the sale price in dollars?', ['30']),
+      mkMC('What is interest on a savings account?', ['A fee the bank charges you every month', 'Extra money the bank pays you for keeping your money there', 'The total amount in your account', 'A penalty for spending too much'], 1),
+      mkLA('In two or three sentences, explain why it’s smart to have an emergency fund.', 600, 3)
+    ])},
+  {key:'trivia', name:'General Trivia', blurb:'Space, oceans, capitals and more.', make: () => mkQuiz('General Trivia Night',
+    'How much do you really know? No looking things up!',
+    {preset:'midnight', font:'block'}, {perQ:30, shuffleQ:true, shuffleC:true, instant:true}, [
+      mkMC('What is the largest planet in our solar system?', ['Saturn', 'Jupiter', 'Neptune', 'Earth'], 1),
+      mkSA('How many continents are there?', ['7', 'seven']),
+      mkMC('Which ocean is the largest?', ['Atlantic', 'Indian', 'Pacific', 'Arctic'], 2),
+      mkTF('True or false: Lightning never strikes the same place twice.', false),
+      mkSA('What is the capital city of Japan?', ['Tokyo']),
+      mkCB('Which of these are mammals? Select all that apply.', ['Dolphin', 'Shark', 'Bat', 'Penguin', 'Elephant'], [0, 2, 4])
+    ])},
+  {key:'vocab', name:'Vocabulary Check', blurb:'Meanings, opposites and using words.', make: () => mkQuiz('Vocabulary Check',
+    'Choose the best answer for each word.',
+    {preset:'paper', font:'serif'}, {pass:80, shuffleC:true}, [
+      mkMC('What does “benevolent” mean?', ['Kind and generous', 'Angry and loud', 'Lazy', 'Very old'], 0),
+      mkMC('Which word means the opposite of “scarce”?', ['Rare', 'Plentiful', 'Tiny', 'Hidden'], 1),
+      mkCB('Which of these words mean about the same as “happy”? Select all that apply.', ['Joyful', 'Gloomy', 'Cheerful', 'Content'], [0, 2, 3]),
+      mkSA('Fill in the blank: She was so ______ that she kept going even after failing three times. (Hint: it means “able to bounce back.” Starts with r.)', ['resilient']),
+      mkLA('Use the word “persevere” in a sentence of your own.', 300, 2)
+    ])},
+  {key:'math', name:'Math Check', blurb:'Percents, equations and shapes.', make: () => mkQuiz('Math Check',
+    'Show what you know. Type numbers only for typed answers.',
+    {preset:'ocean', font:'rounded'}, {timeLimit:20, pass:70}, [
+      mkSA('What is 15% of 80?', ['12']),
+      mkSA('Solve for x: 3x + 5 = 20', ['5', 'x=5', 'x = 5']),
+      mkCB('Which of these numbers are prime? Select all that apply.', ['2', '9', '11', '15', '17'], [0, 2, 4]),
+      mkMC('What is the area of a rectangle that is 6 cm long and 4 cm wide?', ['10 square cm', '20 square cm', '24 square cm', '48 square cm'], 2),
+      mkTF('True or false: The angles inside a triangle always add up to 180°.', true),
+      mkLA('Explain, step by step, how you solved 3x + 5 = 20.', 800, 2)
+    ])},
+  {key:'science', name:'Science Basics', blurb:'Plants, matter, atoms and light.', make: () => mkQuiz('Science Basics',
+    'A quick check on everyday science.',
+    {preset:'forest', font:'clean'}, {shuffleC:true, pass:60}, [
+      mkMC('What gas do plants take in from the air to make their food?', ['Oxygen', 'Carbon dioxide', 'Nitrogen', 'Helium'], 1),
+      mkSA('H₂O is the chemical formula for what?', ['water']),
+      mkCB('Which of these are states of matter? Select all that apply.', ['Solid', 'Liquid', 'Gas', 'Energy'], [0, 1, 2]),
+      mkTF('True or false: Sound travels faster than light.', false),
+      mkMC('What is the center of an atom called?', ['The nucleus', 'The electron', 'The shell', 'The orbit'], 0)
+    ])},
+  {key:'geo', name:'Geography', blurb:'Rivers, capitals and continents.', make: () => mkQuiz('World Geography',
+    'Test your map skills.',
+    {preset:'sunset', font:'rounded'}, {shuffleQ:true, shuffleC:true}, [
+      mkMC('What is the longest river in Africa?', ['The Congo', 'The Nile', 'The Niger', 'The Zambezi'], 1),
+      mkSA('The Sahara Desert is on which continent?', ['Africa']),
+      mkCB('Which of these countries are in South America? Select all that apply.', ['Brazil', 'Peru', 'Spain', 'Chile', 'Mexico'], [0, 1, 3]),
+      mkMC('What is the capital of Australia?', ['Sydney', 'Melbourne', 'Canberra', 'Perth'], 2),
+      mkTF('True or false: Mount Everest is the tallest mountain above sea level.', true)
+    ])},
+  {key:'theater', name:'Theater Terms', blurb:'Stage directions and backstage words.', make: () => mkQuiz('Theater Terms',
+    'How well do you know your way around a stage?',
+    {preset:'royal', font:'block'}, {perQ:45, shuffleC:true, pass:70}, [
+      mkMC('What is the part of the stage closest to the audience called?', ['Upstage', 'Downstage', 'The wings', 'The fly loft'], 1),
+      mkMC('When you stand on stage facing the audience, “stage left” is…', ['Your left', 'The audience’s left', 'The back of the stage', 'The front of the stage'], 0),
+      mkSA('What are the hidden areas just off the sides of the stage called?', ['wings', 'the wings']),
+      mkCB('Which of these are parts of a theater? Select all that apply.', ['Proscenium', 'Fly system', 'Orchestra pit', 'Dugout'], [0, 1, 2]),
+      mkTF('True or false: “Break a leg” is a way of wishing a performer good luck.', true),
+      mkMC('What is a “cue”?', ['A signal for a line, sound or light change to happen', 'A type of costume', 'A seat in the front row', 'The final bow'], 0)
+    ])}
+];
+
+/* =========================================================
+   Publishing (making the share link / quiz file)
+   ========================================================= */
+const hasUploads = quiz => [quiz.theme.banner].concat(quiz.questions.map(q => q.image)).some(x => x && x.indexOf('data:') === 0);
+function checkQuiz(quiz){
+  const e = {};
+  quiz.questions.forEach((q, i) => {
+    const m = [];
+    if (!q.text.trim()) m.push('the question typed in');
+    if (q.type === 'mc' || q.type === 'cb'){
+      if (q.options.filter(o => o.trim()).length < 2) m.push('at least 2 answer choices');
+      if (q.type === 'mc' && (q.correct < 0 || !(q.options[q.correct] || '').trim())) m.push('the correct choice marked');
+      if (q.type === 'cb' && !q.corrects.some(j => (q.options[j] || '').trim())) m.push('at least one correct choice checked');
+    } else if (q.type === 'sa' && !q.answers.some(a => norm(a))) m.push('at least one accepted answer');
+    if (m.length) e[i] = m;
+  });
+  return e;
+}
+async function publish(quiz){
+  const th = quiz.theme, s = quiz.settings;
+  const salt = 's' + cyrb53(JSON.stringify([quiz.title, quiz.desc, th, s, quiz.questions.map(q => [q.type, q.text, q.image, q.options, q.correct, q.corrects, q.answers, q.maxLen, q.points])]), 99);
+  const qs = quiz.questions.map((q, i) => {
+    const k = 'q' + i, base = {k, y:q.type, x:q.text.trim(), p:q.points};
+    if (q.image) base.i = q.image;
+    if (q.type === 'mc' || q.type === 'cb'){
+      const opts = [], map = {};
+      q.options.forEach((o, j) => { if (o.trim()){ map[j] = opts.length; opts.push(o.trim()); } });
+      base.o = opts;
+      if (q.type === 'mc') base.c = hashAns(salt, k, String(map[q.correct]));
+      else base.c = hashAns(salt, k, q.corrects.filter(j => map[j] != null).map(j => map[j]).sort((a, b) => a - b).join(','));
+    } else if (q.type === 'sa'){
+      const seen = {}, list = [];
+      q.answers.forEach(a => { const n = norm(a); if (n && !seen[n]){ seen[n] = 1; list.push(hashAns(salt, k, n)); } });
+      base.a = list;
+    } else base.ml = q.maxLen;
+    return base;
+  });
+  const payload = {
+    v:2, id:salt, t:quiz.title.trim() || 'Quiz', d:quiz.desc.trim(),
+    th:{p:th.preset, a:th.accent, st:th.style, f:th.font, b:th.banner},
+    s:{tl:s.timeLimit, qt:s.perQ, lv:s.leaves, pp:s.pass, sq:s.shuffleQ, sc:s.shuffleC, rv:s.reveal, fb:s.instant, rt:s.retake, ca:s.calc},
+    q:qs
+  };
+  return {id:salt, data:await encodeObj(payload), uploads:hasUploads(quiz)};
+}
+// Remember what each shared version looked like, so results codes can be regraded later.
+function recordPub(quiz, id){
+  quiz.pubs = quiz.pubs || {};
+  if (quiz.pubs[id]) return false;
+  quiz.pubs[id] = {at:Date.now(), qs:quiz.questions.map(q => ({id:q.id, type:q.type, opts:(q.type === 'mc' || q.type === 'cb') ? q.options.map(o => o.trim()).filter(Boolean) : undefined}))};
+  const keys = Object.keys(quiz.pubs).sort((a, b) => quiz.pubs[b].at - quiz.pubs[a].at);
+  keys.slice(30).forEach(k => delete quiz.pubs[k]);
+  return true;
+}
+function getSource(){
+  if (/^https?:$/.test(location.protocol)){
+    return fetch(baseUrl(), {cache:'no-store'}).then(r => r.ok ? r.text() : SOURCE_HTML).then(t => t.indexOf('Quizzin') > -1 ? t : SOURCE_HTML).catch(() => SOURCE_HTML);
+  }
+  return Promise.resolve(SOURCE_HTML);
+}
+async function buildQuizFile(data, title){
+  let src = await getSource();
+  src = src.replace(new RegExp('<' + SCR + ' id="' + EMBED_ID + '"[\\s\\S]*?</' + SCR + '>\\s*'), '');
+  src = src.replace(/<title>[\s\S]*?<\/title>/, '<title>' + esc(title) + ' · Quizzin’</title>');
+  const tag = '<' + SCR + ' id="' + EMBED_ID + '" type="application/json">' + JSON.stringify({d:data}).replace(/</g, '\\u003c') + '</' + SCR + '>\n';
+  const headEnd = '</' + 'head>', ix = src.indexOf(headEnd);
+  return ix >= 0 ? src.slice(0, ix) + tag + src.slice(ix) : tag + src;
+}
+
+/* =========================================================
+   Responses (results codes)
+   ========================================================= */
+async function addResponseFromText(text, ctx){
+  const m = String(text || '').match(/QZ1-([A-Za-z0-9_-]{10,})/);
+  if (!m){ toast('Couldn’t find a results code in that.'); return null; }
+  let body;
+  try { body = await decodeObj(m[1]); } catch (e){ body = null; }
+  if (!body || !body.q || !Array.isArray(body.it)){ toast('That results code is broken or cut off.'); return null; }
+  const x = body.x; delete body.x;
+  const sumOk = cyrb53(JSON.stringify(body) + '|' + body.q, 5) === x;
+  const rid = 'r' + cyrb53(m[1], 11);
+  if (await DB.get('responses', rid)){ toast('That response is already added.'); return null; }
+  const quizzes = await DB.all('quizzes');
+  const owner = quizzes.find(z => z.pubs && z.pubs[body.q]);
+  const save = async quizId => {
+    const rec = {rid, quizId, pubId:body.q, quizTitle:body.t || '', name:body.n || 'Someone', startedAt:body.s || 0, endedAt:body.e || 0,
+      reason:body.r || 'done', leaves:body.l || 0, awayMs:body.w || 0, items:body.it, sumOk, grades:{}, added:Date.now()};
+    await DB.put('responses', rec);
+    return rec;
+  };
+  if (owner){ const rec = await save(owner.id); return {rec, owner}; }
+  if (ctx){
+    return new Promise(res => {
+      confirmBox('Add this response anyway?', 'This code came from a version of a quiz that isn’t saved in this browser. Add it to “' + ctx.title + '” anyway? It will use the score the quiz recorded.', 'Add anyway', async () => { const rec = await save(ctx.id); res({rec, owner:ctx}); });
+    });
+  }
+  toast('This code is for a quiz that isn’t saved in this browser.');
+  return null;
+}
+function gradeResponse(r, quiz){
+  const pub = quiz && quiz.pubs ? quiz.pubs[r.pubId] : null;
+  let score = 0, total = 0, pending = 0, pendingPts = 0, regraded = false;
+  const rows = (r.items || []).map((it, i) => {
+    const snap = pub ? pub.qs[i] : null;
+    const q = snap ? quiz.questions.find(x => x.id === snap.id && x.type === snap.type) : null;
+    const type = q ? q.type : it.y;
+    const max = q ? q.points : (it.p || 0);
+    total += max;
+    const row = {i, k:it.k, qid:q ? q.id : null, type, text:q ? q.text : 'Question ' + (i + 1), image:q ? q.image : '', max, answer:'', correct:'', ok:null, pts:0, manual:type === 'la'};
+    if (type === 'mc') row.answer = it.t != null ? String(it.t) : '';
+    else if (type === 'cb') row.answer = Array.isArray(it.t) ? it.t.join(', ') : '';
+    else row.answer = it.v == null ? '' : String(it.v);
+    if (type === 'la'){
+      if (it.v == null || it.v === ''){ row.ok = false; return row; }
+      const g = r.grades ? r.grades[it.k] : undefined;
+      if (typeof g === 'number'){ row.pts = Math.min(g, max); row.ok = row.pts >= max ? true : row.pts > 0 ? 'partial' : false; score += row.pts; }
+      else { pending++; pendingPts += max; row.ok = null; }
+      return row;
+    }
+    if (q && snap){
+      if (type === 'mc'){
+        const c = (q.options[q.correct] || '').trim(); row.correct = c;
+        const ch = it.v != null ? snap.opts[it.v] : null; row.ok = ch != null && ch === c;
+      } else if (type === 'cb'){
+        const c = q.corrects.map(j => (q.options[j] || '').trim()).filter(Boolean).sort(); row.correct = c.join(', ');
+        const ch = (Array.isArray(it.v) ? it.v : []).map(j => snap.opts[j]).filter(v => v != null).sort();
+        row.ok = ch.length > 0 && ch.length === c.length && ch.every((v, ix) => v === c[ix]);
+      } else if (type === 'sa'){
+        row.correct = q.answers.filter(a => a.trim()).join(' / ');
+        row.ok = it.v != null && q.answers.map(norm).filter(Boolean).indexOf(norm(it.v)) > -1;
+      }
+      if (typeof it.ok === 'boolean' && it.ok !== row.ok) regraded = true;
+    } else row.ok = it.ok === true;
+    if (row.ok === true){ row.pts = max; score += max; }
+    return row;
+  });
+  const pct = total ? Math.round(score / total * 1000) / 10 : 0;
+  const pp = quiz ? quiz.settings.pass : 0;
+  let pass = null;
+  if (pp){
+    if (pct >= pp) pass = true;
+    else if (pendingPts && (score + pendingPts) / total * 100 >= pp) pass = 'pending';
+    else pass = false;
+  }
+  return {rows, score, total, pct, pending, pendingPts, pass, regraded, known:!!pub};
+}
+function statusChip(g){
+  if (g.pass === true) return '<span class="chip good">Passed</span>';
+  if (g.pass === false) return '<span class="chip bad">Did not pass</span>';
+  if (g.pass === 'pending') return '<span class="chip warn">Waiting on grading</span>';
+  if (g.pending) return '<span class="chip warn">Needs grading</span>';
+  return '';
+}
+const REASONS = {done:'Submitted', time:'Time ran out', left:'Left the page too many times'};
+function csvCell(c){ let s = String(c == null ? '' : c); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+function exportCSV(quiz, resps){
+  const head = ['Name', 'Score', 'Total', 'Percent', 'Result', 'Needs grading', 'Times left the page', 'Time used', 'Finished'].concat(quiz.questions.map((q, i) => 'Q' + (i + 1) + ': ' + q.text));
+  const lines = [head];
+  resps.forEach(r => {
+    const g = gradeResponse(r, quiz), byQ = {};
+    g.rows.forEach(row => { if (row.qid) byQ[row.qid] = row; });
+    const ans = quiz.questions.map((q, i) => {
+      const row = byQ[q.id] || (!g.known ? g.rows[i] : null);
+      if (!row) return '';
+      return (row.ok === true ? '✓ ' : row.ok === false ? '✗ ' : '') + row.answer;
+    });
+    lines.push([r.name, g.score, g.total, g.pct + '%', g.pass === true ? 'Passed' : g.pass === false ? 'Did not pass' : g.pass === 'pending' ? 'Waiting on grading' : '', g.pending ? 'Yes' : '', r.leaves, fmtDur(r.endedAt - r.startedAt), fmtDate(r.endedAt)].concat(ans));
+  });
+  const csv = '﻿' + lines.map(l => l.map(csvCell).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), slug(quiz.title) + '-responses.csv');
+}
+
+/* =========================================================
+   APP STATE
+   ========================================================= */
+let MODE = 'app';           // 'app' (home + editor) or 'taker'
+let PAGE = 'home';          // 'home' or 'edit'
+let B = null;               // quiz open in the editor
+let view = 'questions';     // editor tab
+let errs = {};
+let RESP = [];              // responses for B
+let HOME = {quizzes:[], responses:[], search:'', sort:'recent'};
+let saveTimer = 0, pendingSave = false, pendingAction = null;
+
+function setSaved(t){ const el = $('#saved'); if (el) el.textContent = t; }
+function saveNow(){
+  clearTimeout(saveTimer); pendingSave = false;
+  if (!B) return Promise.resolve();
+  B.updated = Date.now();
+  ls.set('qz_current', B.id);
+  return DB.put('quizzes', B).then(() => setSaved('All changes saved'), () => { setSaved('Not saved: storage is full or blocked'); toast('Couldn’t save. Your browser storage may be full.'); });
+}
+function saveSoon(){ pendingSave = true; setSaved('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 400); }
+const flushSave = () => pendingSave ? saveNow() : Promise.resolve();
+
+async function migrateOld(){
+  if (ls.get('qz_migrated', false)) return;
+  const old = ls.get('qm_quizzes', null);
+  if (old && typeof old === 'object'){
+    for (const k of Object.keys(old)){
+      const z = sanitizeQuiz(old[k]);
+      if (!(await DB.get('quizzes', z.id))) await DB.put('quizzes', z);
+    }
+    ls.del('qm_quizzes');
+  }
+  ls.set('qz_migrated', true);
+}
+
+function route(){
+  const h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (h.indexOf('edit/') === 0){
+    const parts = h.split('/');
+    openEditor(parts[1], parts[2]);
+  } else openHome();
+}
+const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
+
+/* =========================================================
+   HOME
+   ========================================================= */
+async function openHome(){
+  await flushSave();
+  PAGE = 'home'; B = null; errs = {};
+  applyTheme(themeDefaults());
+  document.title = APP_NAME + ' · Make a quiz';
+  const [qs, rs] = await Promise.all([DB.all('quizzes'), DB.all('responses')]);
+  HOME.quizzes = qs.map(sanitizeQuiz);
+  HOME.responses = rs;
+  TEMPLATES.forEach(t => loadFont(t.preview.th.font));
+  renderHome();
+}
+TEMPLATES.forEach(t => { const z = t.make(); t.preview = {th:z.theme, n:z.questions.length, types:[...new Set(z.questions.map(q => q.type))]}; });
+
+function tplCard(t){
+  const th = t.preview.th, P = PRESETS[th.preset], acc = th.accent || P.accent, F = FONTS[th.font];
+  const border = P.dark ? '#000' : (P.style === 'bold' ? '#0b0b0b' : P.line);
+  return '<button class="tpl" data-act="tpl" data-tpl="' + t.key + '">' +
+    '<span class="tpl-prev" style="background:' + P.bg + '"><span class="tpl-mini" style="background:' + P.card + ';border-color:' + border + '">' +
+      '<span class="tpl-bar" style="background:' + acc + '"></span><span class="tpl-ttl" style="color:' + P.text + ';font-family:' + esc(F.title) + '">' + esc(t.name) + '</span></span></span>' +
+    '<span class="tpl-body"><b>' + esc(t.name) + '</b><span>' + esc(t.blurb) + '</span><span>' + plural(t.preview.n, 'question') + ' · ' + esc(P.name) + ' theme</span></span></button>';
+}
+function quizCard(z, nResp){
+  const th = z.theme, P = PRESETS[th.preset], acc = th.accent || P.accent, F = FONTS[th.font];
+  loadFont(th.font);
+  const top = th.banner
+    ? '<div class="qc-top" data-act="open-quiz" data-id="' + esc(z.id) + '"><img src="' + esc(th.banner) + '" alt=""></div>'
+    : '<div class="qc-top" data-act="open-quiz" data-id="' + esc(z.id) + '" style="background:' + P.bg + '"><span class="qc-bar" style="background:' + acc + '"></span><span class="qc-ttl" style="color:' + P.text + ';font-family:' + esc(F.title) + '">' + esc(z.title || 'Untitled quiz') + '</span></div>';
+  return '<article class="qc">' + top + '<div class="qc-body">' +
+    '<div class="qc-name" data-act="open-quiz" data-id="' + esc(z.id) + '">' + esc(z.title || 'Untitled quiz') + '</div>' +
+    '<div class="qc-meta">' + plural(z.questions.length, 'question') + ' · ' + plural(nResp, 'response') + '<br>Edited ' + esc(fmtDay(z.updated)) + '</div>' +
+    '<div class="qc-actions"><button class="btn small primary" data-act="open-quiz" data-id="' + esc(z.id) + '">Edit</button>' +
+      '<button class="btn small" data-act="home-share" data-id="' + esc(z.id) + '">Share</button>' +
+      (nResp ? '<button class="btn small" data-act="home-resp" data-id="' + esc(z.id) + '">Responses</button>' : '') + '</div>' +
+    '<div class="qc-more"><button class="linkbtn" data-act="dup-quiz" data-id="' + esc(z.id) + '">Make a copy</button><span class="muted">·</span><button class="linkbtn danger-link" data-act="del-quiz" data-id="' + esc(z.id) + '">Delete</button></div>' +
+  '</div></article>';
+}
+function respCounts(){ const c = {}; HOME.responses.forEach(r => { c[r.quizId] = (c[r.quizId] || 0) + 1; }); return c; }
+function quizGridHtml(){
+  const counts = respCounts(), q = HOME.search.trim().toLowerCase();
+  let list = HOME.quizzes.filter(z => !q || (z.title + ' ' + z.desc).toLowerCase().indexOf(q) > -1);
+  if (HOME.sort === 'az') list.sort((a, b) => a.title.localeCompare(b.title));
+  else if (HOME.sort === 'responses') list.sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
+  else list.sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (!HOME.quizzes.length) return '<div class="empty">No quizzes yet. Start a blank one or pick a template above.</div>';
+  if (!list.length) return '<div class="empty">No quizzes match “' + esc(HOME.search) + '”.</div>';
+  return '<div class="quiz-grid">' + list.map(z => quizCard(z, counts[z.id] || 0)).join('') + '</div>';
+}
+function recentHtml(){
+  const byId = {}; HOME.quizzes.forEach(z => { byId[z.id] = z; });
+  const list = HOME.responses.slice().sort((a, b) => (b.added || 0) - (a.added || 0)).slice(0, 6);
+  if (!list.length) return '<p class="muted small">No results yet. When someone finishes a quiz, paste their results code here.</p>';
+  return '<ul class="rr">' + list.map(r => {
+    const z = byId[r.quizId], g = gradeResponse(r, z);
+    return '<li data-act="home-resp" data-id="' + esc(r.quizId) + '"><div class="who"><b>' + esc(r.name) + '</b><span>' + esc(z ? z.title : (r.quizTitle || 'Deleted quiz')) + ' · ' + esc(fmtDay(r.endedAt)) + '</span></div>' +
+      statusChip(g) + '<span class="pct">' + g.pct + '%</span></li>';
+  }).join('') + '</ul>';
+}
+function renderHome(){
+  app.innerHTML =
+  '<header class="topbar"><div class="tb-row">' + logoHtml(true) + '<span class="tagline">by Revelation Studios</span>' +
+    '<div class="topbar-actions"><button class="tbtn" data-act="import">Import</button><button class="tbtn primary" data-act="new-blank">+ New quiz</button></div>' +
+  '</div></header>' +
+  '<main class="wrap home">' +
+    '<section class="card hero"><div><h1>Make a quiz people can’t cheat on.</h1>' +
+      '<p>Pictures, timers, themes, written answers and page-leave detection. Share it with a link, then collect everyone’s results in one place.</p>' +
+      '<div class="row"><button class="btn primary" data-act="new-blank">+ Blank quiz</button><button class="btn" data-act="to-templates">Browse templates</button></div></div>' +
+      '<ol class="steps">' +
+        '<li><span class="n">1</span><div><b>Make it</b><span>Write questions, add pictures, pick a theme.</span></div></li>' +
+        '<li><span class="n">2</span><div><b>Share it</b><span>Send the link or the quiz file.</span></div></li>' +
+        '<li><span class="n">3</span><div><b>Get results</b><span>Paste their results code to see answers and grade.</span></div></li>' +
+      '</ol></section>' +
+    '<div class="sec-head" id="templates"><h2>Start from a template</h2></div>' +
+    '<div class="tpl-grid"><button class="tpl blank" data-act="new-blank"><span class="tpl-prev">+</span><span class="tpl-body"><b>Blank quiz</b><span>Start from scratch.</span></span></button>' + TEMPLATES.map(tplCard).join('') + '</div>' +
+    '<div class="sec-head"><h2>Your quizzes' + (HOME.quizzes.length ? ' <span class="count">' + HOME.quizzes.length + '</span>' : '') + '</h2>' +
+      (HOME.quizzes.length ? '<div class="sec-tools"><input type="search" data-home="search" placeholder="Search your quizzes" value="' + esc(HOME.search) + '" aria-label="Search your quizzes">' +
+        '<select data-home="sort" aria-label="Sort quizzes"><option value="recent"' + (HOME.sort === 'recent' ? ' selected' : '') + '>Recently edited</option><option value="az"' + (HOME.sort === 'az' ? ' selected' : '') + '>A to Z</option><option value="responses"' + (HOME.sort === 'responses' ? ' selected' : '') + '>Most responses</option></select></div>' : '') +
+    '</div><div id="quiz-grid">' + quizGridHtml() + '</div>' +
+    '<div class="home-cols">' +
+      '<section class="card"><h2 class="sec">Add a result</h2><p class="muted small">When someone finishes one of your quizzes, they get a results code. Paste it here (their whole message is fine) and it goes to the right quiz.</p>' +
+        '<textarea class="field-input" id="home-code" rows="3" placeholder="Paste a results code"></textarea><div class="row"><button class="btn primary" data-act="home-add-code">Add result</button></div></section>' +
+      '<section class="card"><h2 class="sec">Recent results</h2><div id="recent">' + recentHtml() + '</div></section>' +
+    '</div>' +
+    '<div class="home-cols">' +
+      '<section class="card tips"><h2 class="sec">Tips for a fair quiz</h2><ul>' +
+        '<li>Set a <b>time per question</b> (30 to 60 seconds). It’s the best way to stop people looking answers up on another phone.</li>' +
+        '<li>Keep <b>warnings for leaving the page</b> low, like 1 or 2.</li>' +
+        '<li><b>Shuffle</b> questions and answer choices so people can’t share an answer list.</li>' +
+        '<li>If something big is riding on it, have them take it where you can see them.</li></ul></section>' +
+      '<section class="card"><h2 class="sec">Backup</h2><p class="muted small">Your quizzes are saved in this browser only. Download a backup now and then, and import it on another computer to keep working there.</p>' +
+        '<div class="row"><button class="btn" data-act="export-all">Download backup</button><button class="btn" data-act="import">Import backup or quiz</button></div><p class="hint" id="storage-est"></p></section>' +
+    '</div>' +
+    brandFoot() +
+  '</main>';
+  if (navigator.storage && navigator.storage.estimate){
+    navigator.storage.estimate().then(e => { const el = $('#storage-est'); if (el && e && e.usage != null) el.textContent = 'Using about ' + (e.usage / 1048576).toFixed(1) + ' MB of storage in this browser.'; }).catch(() => {});
+  }
+}
+
+async function createQuiz(z){
+  B = z; await saveNow();
+  go('#edit/' + encodeURIComponent(z.id));
+}
+
+/* =========================================================
+   EDITOR
+   ========================================================= */
+async function openEditor(id, tab){
+  await flushSave();
+  const z = await DB.get('quizzes', id);
+  if (!z){ toast('That quiz wasn’t found.'); go('#home'); return; }
+  PAGE = 'edit';
+  B = sanitizeQuiz(z);
+  errs = {};
+  view = ['questions', 'theme', 'settings', 'responses'].indexOf(tab) > -1 ? tab : 'questions';
+  ls.set('qz_current', B.id);
+  RESP = await loadResponses(B.id);
+  renderEditor();
+  window.scrollTo(0, 0);
+  if (pendingAction){ const a = pendingAction; pendingAction = null; if (a === 'share') showShare(); }
+}
+async function loadResponses(qid){
+  const all = await DB.all('responses');
+  return all.filter(r => r.quizId === qid).sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+}
+const TABNAMES = {questions:'Questions', theme:'Theme', settings:'Settings', responses:'Responses'};
+function renderEditor(){
+  applyTheme(B.theme);
+  document.title = (B.title || 'Untitled quiz') + ' · ' + APP_NAME;
+  app.innerHTML = '<header class="topbar"><div class="tb-row">' + logoHtml(true) + '<span id="saved" class="saved">All changes saved</span>' +
+    '<div class="topbar-actions"><a class="tbtn" href="#home">All quizzes</a><button class="tbtn outline" data-act="preview">Preview</button><button class="tbtn primary" data-act="share">Share</button></div></div>' +
+    '<nav class="tabs" role="tablist">' + Object.keys(TABNAMES).map(t => '<button class="tab" data-tab="' + t + '" role="tab"></button>').join('') + '</nav></header>' +
+    '<main class="wrap" id="view"></main>';
+  renderView();
+}
+function renderTabs(){
+  $$('.tab').forEach(b => {
+    const t = b.dataset.tab;
+    b.classList.toggle('on', t === view);
+    b.setAttribute('aria-selected', t === view ? 'true' : 'false');
+    b.innerHTML = TABNAMES[t] + (t === 'responses' && RESP.length ? '<span class="count">' + RESP.length + '</span>' : '');
+  });
+}
+function setView(v){
+  view = v;
+  history.replaceState(null, '', '#edit/' + encodeURIComponent(B.id) + (v === 'questions' ? '' : '/' + v));
+  renderView();
+  window.scrollTo(0, 0);
+}
+function renderView(){
+  const el = $('#view'); if (!el) return;
+  el.innerHTML = view === 'theme' ? themeViewHtml() : view === 'settings' ? settingsViewHtml() : view === 'responses' ? responsesViewHtml() : questionsViewHtml();
+  renderTabs();
+  $$('textarea.autosize', el).forEach(autosize);
+  if (view === 'theme') Object.keys(FONTS).forEach(loadFont);
+}
+const footStats = () => plural(B.questions.length, 'question') + ' · ' + plural(B.questions.reduce((a, q) => a + q.points, 0), 'point');
+function updateFoot(){ const el = $('#foot-stats'); if (el) el.textContent = footStats(); }
+
+/* ---- Questions tab ---- */
+function questionsViewHtml(){
+  const ban = B.theme.banner;
+  return '<section class="card title-card' + (ban ? ' has-banner' : '') + '">' +
+      (ban ? '<div class="banner"><img src="' + esc(ban) + '" alt=""></div>' : '') +
+      '<div class="title-in"><input class="title-input" data-f="title" value="' + esc(B.title) + '" placeholder="Quiz title" maxlength="200" aria-label="Quiz title">' +
+      '<textarea class="desc-input autosize" data-f="desc" rows="1" placeholder="Instructions for the person taking it (optional)">' + esc(B.desc) + '</textarea>' +
+      '<p class="hint">Add questions below, pick a look in <button class="linkbtn" data-tab="theme">Theme</button>, then press <b>Share</b>.</p></div></section>' +
+    '<div id="qlist">' + B.questions.map(qCard).join('') + '</div>' +
+    '<div class="add-row">' +
+      '<button class="btn" data-act="add" data-type="mc">+ Multiple choice</button>' +
+      '<button class="btn" data-act="add" data-type="cb">+ Checkboxes</button>' +
+      '<button class="btn" data-act="add" data-type="tf">+ True / False</button>' +
+      '<button class="btn" data-act="add" data-type="sa">+ Typed answer</button>' +
+      '<button class="btn" data-act="add" data-type="la">+ Long answer</button></div>' +
+    '<p class="foot muted small"><span id="foot-stats">' + footStats() + '</span> · <button class="linkbtn" data-act="export-quiz">Export this quiz</button></p>' +
+    brandFoot();
+}
+function qCard(q, i){
+  const n = B.questions.length, e = errs[i];
+  let body = '';
+  if (q.type === 'mc' || q.type === 'cb'){
+    const cb = q.type === 'cb';
+    body = '<div class="opts">' + q.options.map((o, j) => '<div class="opt-row">' +
+        '<input type="' + (cb ? 'checkbox' : 'radio') + '" class="mark" name="c_' + esc(q.id) + '" data-qi="' + i + '" data-correct="' + j + '"' + ((cb ? q.corrects.indexOf(j) > -1 : q.correct === j) ? ' checked' : '') + ' title="Mark as correct" aria-label="Mark choice ' + (j + 1) + ' as correct">' +
+        '<textarea class="opt-input autosize" rows="1" data-qi="' + i + '" data-opt="' + j + '" placeholder="Choice ' + (j + 1) + '">' + esc(o) + '</textarea>' +
+        '<button class="icon" data-act="del-opt" data-qi="' + i + '" data-opt="' + j + '" title="Remove choice"' + (q.options.length <= 2 ? ' disabled' : '') + '>✕</button></div>').join('') +
+      '<button class="linkbtn" data-act="add-opt" data-qi="' + i + '">+ Add choice</button>' +
+      '<p class="hint">' + (cb ? 'Check every correct answer. They have to pick all of them, and nothing else, to get it right.' : 'Click the circle next to the correct answer.') + '</p></div>';
+  } else if (q.type === 'sa'){
+    body = '<div class="opts">' + q.answers.map((a, j) => '<div class="opt-row"><span class="ok-mark">✓</span>' +
+        '<input class="sa-input" data-qi="' + i + '" data-ans="' + j + '" value="' + esc(a) + '" placeholder="' + (j === 0 ? 'Correct answer' : 'Another accepted answer') + '">' +
+        '<button class="icon" data-act="del-ans" data-qi="' + i + '" data-ans="' + j + '" title="Remove"' + (q.answers.length <= 1 ? ' disabled' : '') + '>✕</button></div>').join('') +
+      '<button class="linkbtn" data-act="add-ans" data-qi="' + i + '">+ Add another accepted answer</button>' +
+      '<p class="hint">Capital letters, extra spaces, $ signs and commas in numbers don’t matter, so “$1,000” matches “1000”. Add other ways someone might write it, like “fifty” and “50”.</p></div>';
+  } else {
+    body = '<div class="la-fake">Their written answer goes here…</div>' +
+      '<label class="maxlen">Longest answer allowed <input type="number" min="50" max="20000" step="50" data-qi="' + i + '" data-maxlen value="' + q.maxLen + '"> characters</label>' +
+      '<p class="hint">Long answers aren’t graded automatically. When results come in, you read them and give points in Responses.</p>';
+  }
+  const img = q.image
+    ? '<div class="qimg"><img src="' + esc(q.image) + '" alt=""><div class="qimg-actions"><button class="btn small" data-act="img-up" data-qi="' + i + '">Replace</button><button class="btn small" data-act="img-rm" data-qi="' + i + '">Remove</button></div></div>'
+    : '<div class="qimg-add"><button class="linkbtn" data-act="img-up" data-qi="' + i + '">+ Add a picture</button><span class="muted small">·</span><button class="linkbtn" data-act="img-link" data-qi="' + i + '">Use a picture link</button><span class="hint-inline">or paste or drop a picture on this card</span></div>';
+  return '<section class="card qcard' + (e ? ' has-err' : '') + '" data-qcard="' + i + '">' +
+    '<div class="qhead"><span class="qnum">' + (i + 1) + '</span>' +
+      '<select data-qi="' + i + '" data-type aria-label="Question type">' + Object.keys(TYPES).map(t => '<option value="' + t + '"' + (q.type === t ? ' selected' : '') + '>' + TYPES[t] + '</option>').join('') + '</select>' +
+      '<label class="pts">Points <input type="number" min="0" max="100" data-qi="' + i + '" data-points value="' + q.points + '"></label></div>' +
+    '<textarea class="qtext autosize" rows="2" data-qi="' + i + '" data-qtext placeholder="Type the question">' + esc(q.text) + '</textarea>' +
+    img + body +
+    (e ? '<p class="qerr">This question still needs ' + esc(e.length > 1 ? e.slice(0, -1).join(', ') + ' and ' + e[e.length - 1] : e[0]) + '.</p>' : '') +
+    '<div class="qactions">' +
+      '<button class="icon" data-act="up" data-qi="' + i + '" title="Move up"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="icon" data-act="down" data-qi="' + i + '" title="Move down"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button class="icon" data-act="dup" data-qi="' + i + '" title="Duplicate question">Duplicate</button>' +
+      '<button class="icon danger" data-act="del-q" data-qi="' + i + '" title="Delete question"' + (n <= 1 ? ' disabled' : '') + '>Delete</button>' +
+    '</div></section>';
+}
+function renderQList(){ const el = $('#qlist'); if (!el) return; el.innerHTML = B.questions.map(qCard).join(''); $$('textarea.autosize', el).forEach(autosize); updateFoot(); }
+function rerenderQ(i){
+  const c = $('[data-qcard="' + i + '"]'); if (!c) return;
+  c.outerHTML = qCard(B.questions[i], i);
+  $$('textarea.autosize', $('[data-qcard="' + i + '"]')).forEach(autosize);
+}
+function focusCard(i, noFocus){
+  const c = $('[data-qcard="' + i + '"]'); if (!c) return;
+  c.scrollIntoView({block:'center', behavior:'smooth'});
+  if (!noFocus){ const t = $('.qtext', c); if (t) t.focus({preventScroll:true}); }
+}
+function focusField(i, sel){ const c = $('[data-qcard="' + i + '"]'); const el = c && $(sel, c); if (el) el.focus(); }
+function clearErr(i){
+  if (!errs[i]) return;
+  delete errs[i];
+  const c = $('[data-qcard="' + i + '"]'); if (!c) return;
+  c.classList.remove('has-err');
+  const p = $('.qerr', c); if (p) p.remove();
+}
+function setQImageFromFile(i, file){
+  if (!isImgFile(file)){ toast('That file isn’t a picture.'); return; }
+  toast('Adding picture…');
+  processImage(file, 1400, 1400).then(src => {
+    if (!B || !B.questions[i]) return;
+    B.questions[i].image = src; rerenderQ(i); saveSoon(); toast('Picture added');
+  }, () => toast('That picture couldn’t be used. Try a JPG or PNG.'));
+}
+
+/* ---- Theme tab ---- */
+function themeViewHtml(){
+  const th = B.theme, P = PRESETS[th.preset], style = th.style || P.style;
+  return '<section class="card"><h2 class="sec">Color theme</h2><div class="swatches">' + Object.keys(PRESETS).map(k => {
+      const p = PRESETS[k], border = p.dark ? '#000' : (p.style === 'bold' ? '#0b0b0b' : p.line);
+      return '<button class="swatch' + (th.preset === k ? ' on' : '') + '" data-act="th-preset" data-preset="' + k + '" style="background:' + p.bg + ';color:' + p.text + '">' +
+        '<span class="sw-card" style="background:' + p.card + ';border-color:' + border + '"><span class="sw-bar" style="background:' + p.accent + '"></span><span class="sw-line" style="background:' + p.line + '"></span><span class="sw-line short" style="background:' + p.line + '"></span></span>' +
+        '<span class="sw-name">' + p.name + (p.dark ? ' · dark' : '') + '</span></button>';
+    }).join('') + '</div></section>' +
+    '<section class="card"><h2 class="sec">Accent color</h2><div class="accent-row"><input type="color" data-th="accent" value="' + (th.accent || P.accent) + '" aria-label="Accent color">' +
+      '<span class="muted small">' + (th.accent ? 'Your own color' : 'The ' + esc(P.name) + ' theme’s color') + '</span>' + (th.accent ? '<button class="linkbtn" data-act="th-accent-reset">Reset</button>' : '') + '</div>' +
+      '<p class="hint">Buttons, highlights and the selected answer use this color.</p></section>' +
+    '<section class="card"><h2 class="sec">Style</h2><div class="seg">' +
+      [['bold', 'Bold', 'Thick outlines and block shadows'], ['soft', 'Soft', 'Thin borders and gentle shadows']].map(x => '<button class="seg-btn' + (style === x[0] ? ' on' : '') + '" data-act="th-style" data-style="' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>').join('') + '</div></section>' +
+    '<section class="card"><h2 class="sec">Font</h2><div class="fonts">' + Object.keys(FONTS).map(k => '<button class="font-opt' + (th.font === k ? ' on' : '') + '" data-act="th-font" data-font="' + k + '"><span class="fo-title" style="font-family:' + esc(FONTS[k].title) + '">Aa</span><span class="fo-name">' + FONTS[k].name + '</span></button>').join('') + '</div>' +
+      '<p class="hint">Bold block and Graffiti are used for titles only, so questions stay easy to read.</p></section>' +
+    '<section class="card"><h2 class="sec">Header picture</h2>' + (th.banner
+      ? '<div class="banner big"><img src="' + esc(th.banner) + '" alt=""></div><div class="row"><button class="btn" data-act="ban-up">Replace</button><button class="btn" data-act="ban-link">Use a picture link</button><button class="btn danger-ghost" data-act="ban-rm">Remove</button></div>'
+      : '<p class="muted small">A wide picture across the top of your quiz, like a cover. Wide pictures work best.</p><div class="row"><button class="btn primary" data-act="ban-up">Upload a picture</button><button class="btn" data-act="ban-link">Use a picture link</button></div>') +
+    '</section>' + brandFoot();
+}
+function themeChanged(rerender){ applyTheme(B.theme); saveSoon(); if (rerender) renderView(); }
+
+/* ---- Settings tab ---- */
+function settingsViewHtml(){
+  const s = B.settings;
+  const chk = (k, title, sub) => '<label class="check"><input type="checkbox" data-s="' + k + '"' + (s[k] ? ' checked' : '') + '><span><b>' + title + '</b><small>' + sub + '</small></span></label>';
+  return '<section class="card"><h2 class="sec">Time and cheating</h2><div class="grid">' +
+      '<label><span>Time limit for the whole quiz <span class="hint-inline">minutes, 0 = none</span></span><input type="number" min="0" max="3600" data-s="timeLimit" value="' + s.timeLimit + '"></label>' +
+      '<label><span>Time per question <span class="hint-inline">seconds, 0 = none</span></span><input type="number" min="0" max="3600" data-s="perQ" value="' + s.perQ + '"></label>' +
+      '<label><span>Warnings for leaving the page <span class="hint-inline">after these, leaving submits it</span></span><input type="number" min="0" max="20" data-s="leaves" value="' + s.leaves + '"></label>' +
+    '</div><p class="hint">A short time per question (30 to 60 seconds) is the best way to stop someone from looking answers up on another device. Copying, pasting and right-clicking are always turned off while someone takes the quiz.</p></section>' +
+    '<section class="card"><h2 class="sec">Grading</h2><div class="grid"><label><span>Passing score <span class="hint-inline">%, 0 = no pass/fail</span></span><input type="number" min="0" max="100" data-s="pass" value="' + s.pass + '"></label></div>' +
+      '<div class="checks" style="margin-top:1rem">' +
+        chk('reveal', 'Show right and wrong at the end', 'They see which questions they got right. Correct answers are never shown.') +
+        chk('instant', 'Tell them right or wrong after each question', 'Good for practice quizzes.') +
+      '</div></section>' +
+    '<section class="card"><h2 class="sec">Calculator</h2><div class="seg seg3">' +
+      [['off', 'Off', 'No calculator'], ['basic', 'Basic', 'Add, subtract, times, divide, percent'], ['sci', 'Basic + scientific', 'Adds powers, roots, sin, cos, tan, logs, π and more']].map(x => '<button class="seg-btn' + (s.calc === x[0] ? ' on' : '') + '" data-act="set-calc" data-mode="' + x[0] + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>').join('') +
+      '</div><p class="hint">Puts a calculator button in the corner while they take the quiz. Using it doesn’t count as leaving the page. With scientific on, they can switch between the two.</p></section>' +
+    '<section class="card"><h2 class="sec">Order and attempts</h2><div class="checks">' +
+      chk('shuffleQ', 'Shuffle the question order', 'Everyone gets the questions in a different order.') +
+      chk('shuffleC', 'Shuffle the answer choices', 'Choices show up in a different order for each person.') +
+      chk('retake', 'Allow retakes', 'Otherwise each version of the quiz can be taken once per device.') +
+    '</div></section>' + brandFoot();
+}
+
+/* ---- Responses tab ---- */
+function responsesViewHtml(){
+  const graded = RESP.map(r => gradeResponse(r, B)), n = RESP.length;
+  const avg = n ? Math.round(graded.reduce((s, g) => s + g.pct, 0) / n * 10) / 10 : 0;
+  const passed = graded.filter(g => g.pass === true).length, needs = graded.filter(g => g.pending).length;
+  return '<section class="card"><h2 class="sec">Add a response</h2><p class="muted small">When someone finishes your quiz, they get a <b>results code</b>. Have them send it to you, then paste it here. Their whole message is fine.</p>' +
+      '<textarea class="field-input" id="rcode" rows="3" placeholder="Paste a results code"></textarea><div class="row"><button class="btn primary" data-act="resp-add">Add response</button></div></section>' +
+    (n ? '<section class="card"><div class="resp-sum"><div><b>' + n + '</b><span>' + (n === 1 ? 'response' : 'responses') + '</span></div><div><b>' + avg + '%</b><span>average score</span></div>' +
+        (B.settings.pass ? '<div><b>' + passed + '</b><span>passed</span></div>' : '') + '<div><b>' + needs + '</b><span>need grading</span></div></div>' +
+        '<div class="row"><button class="btn" data-act="resp-csv">Download as a spreadsheet</button></div></section>' +
+      RESP.map((r, ix) => {
+        const g = graded[ix];
+        return '<section class="card"><div class="resp-row"><div class="resp-main"><div class="resp-name">' + esc(r.name) + '</div>' +
+          '<div class="resp-meta">' + esc(fmtDate(r.endedAt)) + ' · ' + esc(REASONS[r.reason] || 'Submitted') + ' · left the page ' + plural(r.leaves, 'time') + '</div>' +
+          statusChip(g) + (r.sumOk ? '' : '<span class="chip bad">Code may be edited</span>') + '</div>' +
+          '<div class="resp-score">' + g.score + ' / ' + g.total + '<small>' + g.pct + '%</small></div>' +
+          '<div class="row" style="margin:0"><button class="btn small primary" data-act="resp-view" data-rid="' + esc(r.rid) + '">' + (g.pending ? 'Grade' : 'View') + '</button><button class="btn small danger-ghost" data-act="resp-del" data-rid="' + esc(r.rid) + '">Delete</button></div></div></section>';
+      }).join('')
+    : '<div class="empty">No responses yet.</div>') + brandFoot();
+}
+function detailScoreHtml(g){ return '<span class="big">' + g.score + '</span> / ' + g.total + ' · ' + g.pct + '% ' + statusChip(g); }
+function showResponse(rid){
+  const r = RESP.find(x => x.rid === rid); if (!r) return;
+  const g = gradeResponse(r, B);
+  const m = openModal('<h2>' + esc(r.name) + '</h2>' +
+    '<p class="muted small">' + esc(fmtDate(r.endedAt)) + ' · ' + esc(REASONS[r.reason] || 'Submitted') + ' · took ' + fmtDur(r.endedAt - r.startedAt) + ' · left the page ' + plural(r.leaves, 'time') + (r.leaves ? ' (' + fmtDur(r.awayMs) + ' away)' : '') + '</p>' +
+    (r.sumOk ? '' : '<div class="note bad">This results code looks like it was changed after the quiz made it.</div>') +
+    (g.known ? '' : '<div class="note warn">This browser doesn’t have the version of the quiz this came from, so it shows the score the quiz recorded.</div>') +
+    (g.regraded ? '<div class="note">Some answers were regraded using your current answer key.</div>' : '') +
+    '<div class="dscore" id="dscore">' + detailScoreHtml(g) + '</div>' +
+    '<ol class="review">' + g.rows.map(row => {
+      const cls = row.ok === true ? 'ok' : row.ok === false ? 'no' : row.ok === 'partial' ? 'part' : 'pend';
+      const mk = row.ok === true ? '✓' : row.ok === false ? '✗' : row.ok === 'partial' ? '½' : '✎';
+      const gv = r.grades && typeof r.grades[row.k] === 'number' ? r.grades[row.k] : '';
+      return '<li class="' + cls + '" data-row="' + esc(row.k) + '"><span class="mark">' + mk + '</span><div class="rv"><div class="rq">' + (row.i + 1) + '. ' + esc(row.text) + '</div>' +
+        (row.image ? '<img class="rimg" src="' + esc(row.image) + '" alt="">' : '') +
+        '<div class="ra"><span class="lbl">Answer: </span>' + (row.answer ? (row.manual ? '<span class="longans">' + esc(row.answer) + '</span>' : esc(row.answer)) : '<i>No answer</i>') + '</div>' +
+        (row.correct && row.ok !== true ? '<div class="ra"><span class="lbl">Correct: </span>' + esc(row.correct) + '</div>' : '') +
+        (row.manual && row.answer ? '<label class="grade">Points <input type="number" min="0" max="' + row.max + '" data-grade="' + esc(row.k) + '" value="' + gv + '" placeholder="–"> / ' + row.max + '</label>' : '') +
+      '</div></li>';
+    }).join('') + '</ol>' +
+    '<div class="row end"><button class="btn primary" data-m="close">Done</button></div>', {wide:true, onClose:() => renderView()});
+  $('[data-m=close]', m).onclick = closeModal;
+  m.addEventListener('input', e => {
+    const t = e.target; if (t.dataset.grade == null) return;
+    r.grades = r.grades || {};
+    if (t.value === '') delete r.grades[t.dataset.grade];
+    else r.grades[t.dataset.grade] = clampInt(t.value, 0, +t.max);
+    DB.put('responses', r);
+    const g2 = gradeResponse(r, B);
+    $('#dscore', m).innerHTML = detailScoreHtml(g2);
+    const row = g2.rows.find(x => x.k === t.dataset.grade), li = t.closest('li');
+    if (row && li){
+      li.className = row.ok === true ? 'ok' : row.ok === false ? 'no' : row.ok === 'partial' ? 'part' : 'pend';
+      $('.mark', li).textContent = row.ok === true ? '✓' : row.ok === false ? '✗' : row.ok === 'partial' ? '½' : '✎';
+    }
+  });
+}
+
+/* ---- Share + preview ---- */
+function validateOrShow(){
+  errs = checkQuiz(B);
+  const bad = Object.keys(errs);
+  if (bad.length){
+    if (view !== 'questions') setView('questions'); else renderQList();
+    setTimeout(() => focusCard(+bad[0], true), 50);
+    toast(bad.length === 1 ? 'One question needs fixing first.' : bad.length + ' questions need fixing first.');
+    return false;
+  }
+  if (!B.questions.some(q => q.points > 0)){ toast('Give at least one question some points.'); return false; }
+  return true;
+}
+async function showShare(){
+  if (!validateOrShow()) return;
+  await saveNow();
+  let pub;
+  try { pub = await publish(B); } catch (e){ toast('Something went wrong getting it ready.'); return; }
+  if (recordPub(B, pub.id)) await saveNow();
+  const local = location.protocol === 'file:';
+  const link = baseUrl() + '#q=' + pub.data;
+  const m = openModal('<h2>Share your quiz</h2>' +
+    '<div class="share-sec"><h3>Link</h3>' + (pub.uploads
+      ? '<p class="muted small">This quiz has uploaded pictures, and those are too big to fit inside a link. Use the <b>quiz file</b> below. (Pictures added with “Use a picture link” do work in links.)</p>'
+      : (local ? '<div class="note warn">You opened Quizzin’ as a file on your computer, so this link only works on this computer. Upload Quizzin’ to your hosting site, open it from there, and share again.</div>' : '') +
+        '<textarea class="linkbox" readonly rows="3">' + esc(link) + '</textarea><div class="row"><button class="btn primary" data-m="copy">Copy link</button></div>' +
+        (link.length > 1900 ? '<p class="hint">This link is long. Some apps (like Discord or text messages) cut long links off. If it breaks, use the quiz file instead.</p>' : '')) +
+    '</div>' +
+    '<div class="share-sec"><h3>Quiz file</h3><p class="muted small">One web page with the whole quiz inside' + (pub.uploads ? ', pictures included' : '') + '. Upload it to your hosting site next to Quizzin’ and send that page’s link, or send the file itself and they open it in a web browser.</p>' +
+      '<div class="row"><button class="btn' + (pub.uploads ? ' primary' : '') + '" data-m="file">Download quiz file</button></div></div>' +
+    '<p class="hint">When they finish, they get a <b>results code</b> to send you. Paste it into <b>Responses</b> to see their answers. If you change the quiz, share it again, because old links and files keep the old version.' + (B.settings.retake ? '' : ' Each version can be taken once per device.') + '</p>' +
+    '<div class="row end"><button class="btn" data-m="close">Done</button></div>', {wide:true});
+  const box = $('.linkbox', m);
+  if (box) box.addEventListener('focus', () => box.select());
+  const cp = $('[data-m=copy]', m);
+  if (cp) cp.onclick = () => copyText(link).then(ok => toast(ok ? 'Link copied' : 'Copy didn’t work. Select the link and copy it.'));
+  $('[data-m=file]', m).onclick = async () => {
+    try { const html = await buildQuizFile(pub.data, B.title.trim() || 'Quiz'); downloadBlob(new Blob([html], {type:'text/html'}), slug(B.title) + '.html'); toast('Quiz file downloaded'); }
+    catch (e){ toast('Couldn’t make the quiz file.'); }
+  };
+  $('[data-m=close]', m).onclick = closeModal;
+}
+async function doPreview(){
+  if (!validateOrShow()) return;
+  const w = window.open('', '_blank');
+  try {
+    await saveNow();
+    const pub = await publish(B);
+    await DB.put('kv', {k:'preview', d:pub.data, qid:B.id});
+    const url = baseUrl() + '#preview';
+    if (w && !w.closed) w.location.href = url; else location.href = url;
+  } catch (e){ if (w) w.close(); toast('Couldn’t open the preview.'); }
+}
+
+/* ---- Backups ---- */
+async function exportQuiz(){
+  await saveNow();
+  const resps = await loadResponses(B.id);
+  downloadBlob(new Blob([JSON.stringify({kind:'quizzin', version:2, quiz:B, responses:resps}, null, 1)], {type:'application/json'}), slug(B.title) + '.quizzin.json');
+  toast('Quiz downloaded. It includes the answers, so keep it private.');
+}
+async function exportAll(){
+  const [qs, rs] = await Promise.all([DB.all('quizzes'), DB.all('responses')]);
+  downloadBlob(new Blob([JSON.stringify({kind:'quizzin-backup', version:2, made:Date.now(), quizzes:qs, responses:rs}, null, 1)], {type:'application/json'}), 'quizzin-backup.json');
+  toast('Backup downloaded. It includes answers, so keep it private.');
+}
+function importFile(){
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = async () => {
+      try {
+        const data = JSON.parse(rd.result);
+        let quizzes = [], resps = [];
+        if (data && data.kind === 'quizzin-backup'){ quizzes = data.quizzes || []; resps = data.responses || []; }
+        else if (data && data.quiz){ quizzes = [data.quiz]; resps = data.responses || []; }
+        else if (data && Array.isArray(data.questions)) quizzes = [data];
+        else throw new Error('bad');
+        let lastId = null, count = 0;
+        for (const raw of quizzes){
+          const z = sanitizeQuiz(raw), oldId = z.id;
+          const existing = await DB.get('quizzes', z.id);
+          if (existing && existing.updated !== z.updated) z.id = uid(10);
+          await DB.put('quizzes', z); lastId = z.id; count++;
+          for (const r of resps.filter(r => r.quizId === oldId)){ if (r && r.rid){ r.quizId = z.id; await DB.put('responses', r); } }
+        }
+        if (!count) throw new Error('none');
+        toast(count === 1 ? 'Quiz imported' : count + ' quizzes imported');
+        if (count === 1) go('#edit/' + encodeURIComponent(lastId)); else if (PAGE === 'home') openHome(); else go('#home');
+      } catch (e){ toast('That file isn’t a Quizzin’ backup or quiz.'); }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* =========================================================
+   APP EVENTS (home + editor)
+   ========================================================= */
+function onAppClick(e){
+  if (MODE !== 'app') return;
+  const tabBtn = e.target.closest('[data-tab]');
+  if (tabBtn && PAGE === 'edit'){ setView(tabBtn.dataset.tab); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  const qi = b.dataset.qi != null ? +b.dataset.qi : null;
+  const q = (B && qi != null) ? B.questions[qi] : null;
+  let j;
+  switch (act){
+    /* home */
+    case 'new-blank': createQuiz(newQuiz()); break;
+    case 'tpl': { const t = TEMPLATES.find(x => x.key === b.dataset.tpl); if (t) createQuiz(t.make()); break; }
+    case 'to-templates': $('#templates').scrollIntoView({behavior:'smooth'}); break;
+    case 'open-quiz': go('#edit/' + encodeURIComponent(id)); break;
+    case 'home-share': pendingAction = 'share'; go('#edit/' + encodeURIComponent(id)); break;
+    case 'home-resp': go('#edit/' + encodeURIComponent(id) + '/responses'); break;
+    case 'dup-quiz': {
+      const z = HOME.quizzes.find(x => x.id === id); if (!z) return;
+      const c = sanitizeQuiz(JSON.parse(JSON.stringify(z)));
+      c.id = uid(10); c.title = z.title + ' (copy)'; c.pubs = {}; c.updated = Date.now();
+      DB.put('quizzes', c).then(() => { toast('Copy made'); openHome(); });
+      break;
+    }
+    case 'del-quiz': {
+      const z = HOME.quizzes.find(x => x.id === id); if (!z) return;
+      confirmBox('Delete “' + (z.title || 'Untitled quiz') + '”?', 'This deletes the quiz and its responses from this browser. Links you already sent will still open the quiz.', 'Delete', async () => {
+        await DB.del('quizzes', id);
+        for (const r of HOME.responses.filter(r => r.quizId === id)) await DB.del('responses', r.rid);
+        toast('Quiz deleted'); openHome();
+      }, true);
+      break;
+    }
+    case 'home-add-code': {
+      const ta = $('#home-code');
+      addResponseFromText(ta.value, null).then(res => { if (res){ toast('Added ' + res.rec.name + '’s result to “' + res.owner.title + '”'); openHome(); } });
+      break;
+    }
+    case 'export-all': exportAll(); break;
+    case 'import': importFile(); break;
+    /* editor */
+    case 'share': showShare(); break;
+    case 'preview': doPreview(); break;
+    case 'export-quiz': exportQuiz(); break;
+    case 'add': {
+      errs = {};
+      const t = b.dataset.type;
+      const nq = t === 'tf' ? Object.assign(newQ('mc'), {options:['True', 'False']}) : newQ(t);
+      B.questions.push(nq); saveSoon(); renderQList(); focusCard(B.questions.length - 1);
+      break;
+    }
+    case 'add-opt': q.options.push(''); saveSoon(); rerenderQ(qi); focusField(qi, '.opt-input[data-opt="' + (q.options.length - 1) + '"]'); break;
+    case 'del-opt':
+      j = +b.dataset.opt; q.options.splice(j, 1);
+      if (q.correct === j) q.correct = -1; else if (q.correct > j) q.correct--;
+      q.corrects = q.corrects.filter(x => x !== j).map(x => x > j ? x - 1 : x);
+      saveSoon(); rerenderQ(qi); break;
+    case 'add-ans': q.answers.push(''); saveSoon(); rerenderQ(qi); focusField(qi, '.sa-input[data-ans="' + (q.answers.length - 1) + '"]'); break;
+    case 'del-ans': q.answers.splice(+b.dataset.ans, 1); saveSoon(); rerenderQ(qi); break;
+    case 'up': case 'down':
+      j = act === 'up' ? qi - 1 : qi + 1;
+      if (j < 0 || j >= B.questions.length) return;
+      [B.questions[qi], B.questions[j]] = [B.questions[j], B.questions[qi]];
+      errs = {}; saveSoon(); renderQList(); focusCard(j, true); break;
+    case 'dup': {
+      const c = JSON.parse(JSON.stringify(q)); c.id = uid(6);
+      B.questions.splice(qi + 1, 0, c); errs = {}; saveSoon(); renderQList(); focusCard(qi + 1); break;
+    }
+    case 'del-q':
+      confirmBox('Delete this question?', 'Question ' + (qi + 1) + ' will be removed.', 'Delete', () => { B.questions.splice(qi, 1); errs = {}; saveSoon(); renderQList(); }, true);
+      break;
+    case 'img-up': pickImageFile(f => setQImageFromFile(qi, f)); break;
+    case 'img-link': imageLinkModal('Use a picture link', u => { B.questions[qi].image = u; rerenderQ(qi); saveSoon(); }); break;
+    case 'img-rm': q.image = ''; rerenderQ(qi); saveSoon(); break;
+    case 'th-preset': B.theme.preset = b.dataset.preset; B.theme.accent = ''; B.theme.style = ''; themeChanged(true); break;
+    case 'th-style': B.theme.style = b.dataset.style; themeChanged(true); break;
+    case 'th-font': B.theme.font = b.dataset.font; themeChanged(true); break;
+    case 'th-accent-reset': B.theme.accent = ''; themeChanged(true); break;
+    case 'ban-up': pickImageFile(f => { toast('Adding picture…'); processImage(f, 1800, 900).then(src => { B.theme.banner = src; themeChanged(true); toast('Header picture added'); }, () => toast('That picture couldn’t be used. Try a JPG or PNG.')); }); break;
+    case 'ban-link': imageLinkModal('Use a picture link', u => { B.theme.banner = u; themeChanged(true); }); break;
+    case 'ban-rm': B.theme.banner = ''; themeChanged(true); break;
+    case 'resp-add': {
+      const ta = $('#rcode');
+      addResponseFromText(ta.value, B).then(async res => {
+        if (!res) return;
+        if (res.owner.id === B.id){ RESP = await loadResponses(B.id); renderView(); toast('Added ' + res.rec.name + '’s response'); }
+        else { ta.value = ''; toast('That one belongs to “' + res.owner.title + '”, so it was added there.'); }
+      });
+      break;
+    }
+    case 'resp-view': showResponse(b.dataset.rid); break;
+    case 'resp-del':
+      confirmBox('Delete this response?', 'It will be removed from this browser.', 'Delete', async () => { await DB.del('responses', b.dataset.rid); RESP = await loadResponses(B.id); renderView(); }, true);
+      break;
+    case 'resp-csv': exportCSV(B, RESP); break;
+    case 'set-calc': B.settings.calc = b.dataset.mode; saveSoon(); renderView(); break;
+  }
+}
+function onAppInput(e){
+  if (MODE !== 'app') return;
+  const t = e.target;
+  if (t.dataset.home === 'search'){ HOME.search = t.value; $('#quiz-grid').innerHTML = quizGridHtml(); return; }
+  if (PAGE !== 'edit' || !B) return;
+  if (t.tagName === 'TEXTAREA' && t.classList.contains('autosize')) autosize(t);
+  if (t.type === 'checkbox' || t.type === 'radio' || t.tagName === 'SELECT') return;
+  if (t.dataset.th === 'accent'){ B.theme.accent = t.value; applyTheme(B.theme); saveSoon(); return; }
+  const qi = t.dataset.qi != null ? +t.dataset.qi : null;
+  if (t.dataset.f === 'title'){ B.title = t.value; document.title = (t.value || 'Untitled quiz') + ' · ' + APP_NAME; }
+  else if (t.dataset.f === 'desc') B.desc = t.value;
+  else if (t.dataset.s) B.settings[t.dataset.s] = clampInt(t.value, 0, t.max ? +t.max : 3600);
+  else if (qi != null){
+    const q = B.questions[qi]; if (!q) return;
+    if (t.hasAttribute('data-qtext')) q.text = t.value;
+    else if (t.dataset.opt != null) q.options[+t.dataset.opt] = t.value;
+    else if (t.dataset.ans != null) q.answers[+t.dataset.ans] = t.value;
+    else if (t.hasAttribute('data-points')){ q.points = clampInt(t.value, 0, 100); updateFoot(); }
+    else if (t.hasAttribute('data-maxlen')) q.maxLen = clampInt(t.value, 50, 20000);
+    else return;
+    clearErr(qi);
+  } else return;
+  saveSoon();
+}
+function onAppChange(e){
+  if (MODE !== 'app') return;
+  const t = e.target;
+  if (t.dataset.home === 'sort'){ HOME.sort = t.value; $('#quiz-grid').innerHTML = quizGridHtml(); return; }
+  if (PAGE !== 'edit' || !B) return;
+  const qi = t.dataset.qi != null ? +t.dataset.qi : null;
+  if (t.dataset.correct != null && qi != null){
+    const q = B.questions[qi], j = +t.dataset.correct;
+    if (q.type === 'cb'){ q.corrects = t.checked ? q.corrects.concat(j).filter((v, ix, a) => a.indexOf(v) === ix).sort((a, b) => a - b) : q.corrects.filter(x => x !== j); }
+    else q.correct = j;
+    clearErr(qi); saveSoon();
+  } else if (t.tagName === 'SELECT' && t.hasAttribute('data-type')){
+    const q = B.questions[qi], nt = t.value;
+    if (nt === 'cb' && !q.corrects.length && q.correct >= 0) q.corrects = [q.correct];
+    if (nt === 'mc' && q.correct < 0 && q.corrects.length) q.correct = q.corrects[0];
+    q.type = nt; clearErr(qi); rerenderQ(qi); saveSoon();
+  } else if (t.type === 'checkbox' && t.dataset.s){ B.settings[t.dataset.s] = t.checked; saveSoon(); }
+  else if (t.dataset.th === 'accent'){ B.theme.accent = t.value; themeChanged(true); }
+  else if (t.type === 'number'){
+    if (t.dataset.s) t.value = B.settings[t.dataset.s];
+    else if (t.hasAttribute('data-points') && qi != null) t.value = B.questions[qi].points;
+    else if (t.hasAttribute('data-maxlen') && qi != null) t.value = B.questions[qi].maxLen;
+  }
+}
+function bindApp(){
+  app.addEventListener('click', onAppClick);
+  app.addEventListener('input', onAppInput);
+  app.addEventListener('change', onAppChange);
+  app.addEventListener('paste', e => {
+    if (PAGE !== 'edit' || view !== 'questions') return;
+    const card = e.target.closest && e.target.closest('[data-qcard]'); if (!card) return;
+    const f = Array.from((e.clipboardData && e.clipboardData.files) || []).find(isImgFile); if (!f) return;
+    e.preventDefault(); setQImageFromFile(+card.dataset.qcard, f);
+  });
+  app.addEventListener('dragover', e => {
+    if (PAGE !== 'edit') return;
+    const card = e.target.closest && e.target.closest('[data-qcard]');
+    if (card && e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') > -1){ e.preventDefault(); card.classList.add('drop'); }
+  });
+  app.addEventListener('dragleave', e => { const card = e.target.closest && e.target.closest('[data-qcard]'); if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop'); });
+  app.addEventListener('drop', e => {
+    const card = e.target.closest && e.target.closest('[data-qcard]'); if (!card) return;
+    card.classList.remove('drop');
+    const f = Array.from((e.dataTransfer && e.dataTransfer.files) || []).find(isImgFile); if (!f) return;
+    e.preventDefault(); setQImageFromFile(+card.dataset.qcard, f);
+  });
+  const isFileDrag = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') > -1;
+  window.addEventListener('dragover', e => { if (MODE === 'app' && isFileDrag(e)) e.preventDefault(); });
+  window.addEventListener('drop', e => { if (MODE === 'app' && isFileDrag(e)) e.preventDefault(); });
+  window.addEventListener('beforeunload', () => { if (pendingSave) saveNow(); });
+}
+
+/* =========================================================
+   QUIZ TAKER
+   ========================================================= */
+let Q = null, T = null, preview = false, previewQid = '';
+let progKey = '', takenKey = '', guardsOn = false, tickId = 0;
+const AWAY_MIN_MS = 500;
+
+const active = () => !!(T && !T.finished);
+function saveT(){ if (!preview && T && !T.finished) ls.set(progKey, T); }
+function previewBar(){
+  return preview ? '<div class="preview-bar">Preview mode: nothing is saved and your share link isn’t used up. <a href="' + esc(baseUrl() + (previewQid ? '#edit/' + encodeURIComponent(previewQid) : '#home')) + '">Back to editor</a></div>' : '';
+}
+function brokenLink(old){
+  MODE = 'taker'; applyTheme(themeDefaults());
+  app.innerHTML = brandBar() + '<div class="taker"><section class="card center"><h1>' + (old ? 'This browser can’t open the quiz' : 'This quiz link doesn’t work') + '</h1>' +
+    '<p class="muted">' + (old ? 'Try opening it in Chrome, or update this browser.' : 'The link might be cut off or copied wrong. Ask for the link again.') + '</p></section></div>';
+}
+async function startTaker(data, isPreview){
+  MODE = 'taker'; preview = isPreview;
+  if (!data){ brokenLink(false); return; }
+  let q;
+  try { q = await decodeObj(data); } catch (e){ brokenLink(e && e.message === 'old-browser'); return; }
+  if (!q || (q.v !== 1 && q.v !== 2) || !Array.isArray(q.q) || !q.q.length || !q.s || !q.id){ brokenLink(false); return; }
+  q.q = q.q.filter(x => x && TYPES[x.y]);
+  q.s = Object.assign({tl:0, qt:0, lv:2, pp:0, sq:false, sc:false, rv:true, fb:false, rt:false, ca:'off'}, q.s);
+  Q = q;
+  applyTheme(q.th ? {preset:q.th.p, accent:q.th.a, style:q.th.st, font:q.th.f, banner:q.th.b} : themeDefaults());
+  document.title = Q.t;
+  progKey = 'qm_prog_' + Q.id; takenKey = 'qm_taken_' + Q.id;
+  if (!preview){
+    const done = ls.get(takenKey, null);
+    if (done){ renderResult(done, true); return; }
+    const prog = ls.get(progKey, null);
+    if (prog && Array.isArray(prog.order) && prog.order.length === Q.q.length){ T = prog; resumeAttempt(); return; }
+  }
+  renderIntro();
+}
+const bannerSrc = () => Q.th && Q.th.b ? Q.th.b : '';
+
+function renderIntro(){
+  const s = Q.s, n = Q.q.length, pts = Q.q.reduce((a, q) => a + q.p, 0);
+  const rules = [];
+  rules.push(plural(n, 'question') + (pts !== n ? ', worth ' + plural(pts, 'point') + ' total' : '') + '.');
+  rules.push('You get one question at a time. You have to answer each one before you can move on, and you can’t go back.');
+  if (s.tl) rules.push('You have ' + plural(s.tl, 'minute') + ' for the whole quiz. The clock keeps running even if you leave the page.');
+  if (s.qt) rules.push('Each question has ' + s.qt + ' seconds. When time runs out, whatever you picked or typed is locked in.');
+  rules.push('Stay on this page. Switching tabs or apps, clicking outside the window, reloading, or locking your screen counts as leaving. ' +
+    (s.lv === 0 ? 'Leaving even once submits the quiz.' : 'You get ' + plural(s.lv, 'warning') + '. Leaving after that submits the quiz.'));
+  rules.push('Copying, pasting and right-clicking are turned off.');
+  if (Q.q.some(q => q.y === 'la')) rules.push('Written answers are graded by the person who made the quiz after you finish.');
+  if (s.ca === 'basic' || s.ca === 'sci') rules.push('You can use the calculator button in the bottom corner' + (s.ca === 'sci' ? ' (basic or scientific)' : '') + '. Using it doesn’t count as leaving the page.');
+  if (s.fb) rules.push('After each question, you’ll see if you got it right.');
+  if (s.pp) rules.push('You need ' + s.pp + '% to pass.');
+  if (s.rt) rules.push('You can retake this quiz.');
+  const ban = bannerSrc();
+  app.innerHTML = brandBar() + '<div class="taker">' + previewBar() + '<section class="card intro' + (ban ? ' has-banner' : '') + '">' +
+    (ban ? '<div class="banner"><img src="' + esc(ban) + '" alt=""></div>' : '') +
+    '<div class="in"><h1>' + esc(Q.t) + '</h1>' + (Q.d ? '<p class="desc">' + esc(Q.d) + '</p>' : '') +
+    '<h3>Before you start</h3><ul class="rules">' + rules.map(r => '<li>' + esc(r) + '</li>').join('') + '</ul>' +
+    '<label class="field">Your name<input id="nm" maxlength="80" autocomplete="off" placeholder="Type your name"></label>' +
+    '<button class="btn primary big" id="go" disabled>Start quiz</button></div></section>' + brandFoot() + '</div>';
+  renderCalc();
+  const nm = $('#nm'), goBtn = $('#go');
+  nm.addEventListener('input', () => { goBtn.disabled = !nm.value.trim(); });
+  nm.addEventListener('keydown', e => { if (e.key === 'Enter' && nm.value.trim()) goBtn.click(); });
+  goBtn.addEventListener('click', () => { if (nm.value.trim()) beginAttempt(nm.value.trim()); });
+}
+function beginAttempt(name){
+  const order = Q.q.map((_, i) => i);
+  if (Q.s.sq) shuffle(order);
+  const corders = {};
+  Q.q.forEach((q, i) => { if (q.y === 'mc' || q.y === 'cb'){ const o = q.o.map((_, j) => j); if (Q.s.sc) shuffle(o); corders[i] = o; } });
+  const now = Date.now();
+  T = {name, startedAt:now, order, corders, pos:0, qStartedAt:now, answers:{}, draft:null, leaves:[], awayAt:null, finished:false};
+  saveT(); armGuards(); renderQuestion(); window.scrollTo(0, 0);
+}
+function resumeAttempt(){
+  const now = Date.now(), dur = T.awayAt ? now - T.awayAt : 0;
+  T.awayAt = null;
+  T.leaves.push({at:now - dur, dur, reload:true});
+  saveT(); armGuards(); renderQuestion();
+  if (!active()) return;
+  if (Q.s.tl && now >= T.startedAt + Q.s.tl * 60000){ finish('time'); return; }
+  leaveCheck(true);
+}
+const curQ = () => Q.q[T.order[T.pos]];
+function hasAnswer(q, a){
+  if (q.y === 'mc') return typeof a === 'number';
+  if (q.y === 'cb') return Array.isArray(a) && a.length > 0;
+  return typeof a === 'string' && a.trim().length > 0;
+}
+const hasDraft = () => hasAnswer(curQ(), T.draft);
+function gradeOne(q, a){
+  if (!hasAnswer(q, a)) return false;
+  if (q.y === 'mc') return hashAns(Q.id, q.k, String(a)) === q.c;
+  if (q.y === 'cb') return hashAns(Q.id, q.k, a.slice().sort((x, y) => x - y).join(',')) === q.c;
+  if (q.y === 'sa') return q.a.indexOf(hashAns(Q.id, q.k, norm(a))) > -1;
+  return null;
+}
+
+function renderQuestion(){
+  const n = Q.q.length, qi = T.order[T.pos], q = Q.q[qi], last = T.pos === n - 1;
+  let answerHtml;
+  if (q.y === 'mc' || q.y === 'cb'){
+    const multi = q.y === 'cb', sel = multi ? (Array.isArray(T.draft) ? T.draft : []) : T.draft;
+    answerHtml = (multi && !/select all/i.test(q.x) ? '<p class="multi-hint">Select all that apply.</p>' : '') +
+      '<div class="choices' + (multi ? ' multi' : '') + '" role="' + (multi ? 'group' : 'radiogroup') + '">' + T.corders[qi].map(oi => {
+        const on = multi ? sel.indexOf(oi) > -1 : sel === oi;
+        return '<label class="choice' + (on ? ' sel' : '') + '"><input type="' + (multi ? 'checkbox' : 'radio') + '" name="ans" value="' + oi + '"' + (on ? ' checked' : '') + '><span class="dot"></span><span class="ctext">' + esc(q.o[oi]) + '</span></label>';
+      }).join('') + '</div>';
+  } else if (q.y === 'sa'){
+    answerHtml = '<input class="answer-input" id="sa" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" value="' + esc(T.draft == null ? '' : T.draft) + '">';
+  } else {
+    const ml = q.ml || 1000, d = typeof T.draft === 'string' ? T.draft : '';
+    answerHtml = '<textarea class="answer-input long" id="la" maxlength="' + ml + '" placeholder="Write your answer" spellcheck="false">' + esc(d) + '</textarea><div class="counter"><span id="lacount">' + d.length + '</span> / ' + ml + ' characters</div>';
+  }
+  app.innerHTML = brandBar() + '<div class="taker">' + previewBar() +
+    '<div class="qtop"><div class="qtitle">' + esc(Q.t) + '</div>' + (Q.s.tl ? '<div class="timer" id="tt" title="Time left for the whole quiz">--:--</div>' : '') + '</div>' +
+    '<div class="progress" aria-hidden="true"><div style="width:' + (T.pos / n * 100).toFixed(1) + '%"></div></div>' +
+    '<section class="card qview noselect">' +
+      '<div class="qmeta"><span>Question ' + (T.pos + 1) + ' of ' + n + (q.p !== 1 ? ' · ' + plural(q.p, 'point') : '') + '</span>' + (Q.s.qt ? '<span class="qtimer" id="qt"></span>' : '') + '</div>' +
+      '<h2 class="qprompt">' + esc(q.x) + '</h2>' +
+      (q.i ? '<figure class="qimage" id="qimg" style="margin:0 0 1rem"><img src="' + esc(q.i) + '" alt="Picture for question ' + (T.pos + 1) + '" draggable="false"></figure>' : '') +
+      answerHtml +
+      '<div class="qfoot"><span class="muted small">' + (last ? 'This is the last question.' : 'You can’t come back to this question.') + '</span>' +
+        '<button class="btn primary" id="next"' + (hasDraft() ? '' : ' disabled') + '>' + (last ? 'Submit quiz' : 'Next') + '</button></div>' +
+    '</section>' +
+    '<p class="muted small center">' + (Q.s.lv === 0 ? 'Leaving this page will submit your quiz.' : 'Times you’ve left this page: <b id="lv">' + T.leaves.length + '</b> of ' + Q.s.lv + ' allowed') + '</p>' +
+  '</div>';
+  const next = $('#next');
+  if (q.y === 'mc'){
+    $$('.choice input').forEach(inp => inp.addEventListener('change', () => {
+      T.draft = +inp.value;
+      $$('.choice').forEach(c => c.classList.toggle('sel', c.contains(inp)));
+      next.disabled = false; saveT();
+    }));
+  } else if (q.y === 'cb'){
+    $$('.choice input').forEach(inp => inp.addEventListener('change', () => {
+      T.draft = $$('.choice input').filter(x => x.checked).map(x => +x.value);
+      inp.closest('.choice').classList.toggle('sel', inp.checked);
+      next.disabled = !hasDraft(); saveT();
+    }));
+  } else if (q.y === 'sa'){
+    const sa = $('#sa');
+    sa.addEventListener('input', () => { T.draft = sa.value; next.disabled = !hasDraft(); saveT(); });
+    if (!(window.matchMedia && matchMedia('(pointer: coarse)').matches)) sa.focus();
+  } else {
+    const la = $('#la'), cnt = $('#lacount');
+    la.addEventListener('input', () => { T.draft = la.value; cnt.textContent = la.value.length; next.disabled = !hasDraft(); saveT(); });
+  }
+  const im = $('#qimg');
+  if (im) im.addEventListener('click', () => { const m = openModal('<img src="' + esc(q.i) + '" alt="" draggable="false">', {cls:'zoom', kind:'zoom'}); m.addEventListener('click', closeModal); });
+  next.addEventListener('click', () => {
+    if (next.disabled || !active()) return;
+    if (last) confirmSubmit(); else { next.disabled = true; advance(false); }
+  });
+  renderCalc();
+  tick();
+}
+function confirmSubmit(){
+  const m = openModal('<h2>Submit your quiz?</h2><p>You can’t change any answers after you submit.</p>' +
+    '<div class="row end"><button class="btn" data-m="no">Not yet</button><button class="btn primary" data-m="yes">Submit</button></div>', {kind:'submit'});
+  $('[data-m=no]', m).onclick = closeModal;
+  $('[data-m=yes]', m).onclick = () => { closeModal(); advance(false); };
+  $('[data-m=yes]', m).focus();
+}
+function advance(fromTimeout){
+  if (!active()) return;
+  const qi = T.order[T.pos], q = Q.q[qi], had = hasDraft();
+  T.answers[qi] = had ? T.draft : null;
+  T.draft = null;
+  if (modalRoot.dataset.kind === 'submit' || modalRoot.dataset.kind === 'zoom') closeModal();
+  const ok = gradeOne(q, T.answers[qi]);
+  const last = T.pos >= Q.q.length - 1;
+  if (!last){ T.pos++; T.qStartedAt = Date.now(); saveT(); renderQuestion(); window.scrollTo(0, 0); }
+  if (Q.s.fb && !last){
+    if (fromTimeout && !had) toast('Time’s up! That one was left blank.', 'bad');
+    else toast(ok === true ? '✓ Correct!' : ok === false ? '✗ Not quite.' : '✎ Saved. This one gets graded later.', ok === true ? 'good' : ok === false ? 'bad' : '');
+  } else if (fromTimeout && !last) toast(had ? 'Time’s up! Your answer was locked in.' : 'Time’s up! That question was left blank.');
+  if (last) finish('done');
+}
+function tick(){
+  if (!active()) return;
+  const now = Date.now();
+  let left, el;
+  if (Q.s.tl){
+    left = T.startedAt + Q.s.tl * 60000 - now; el = $('#tt');
+    if (el){ el.textContent = fmtClock(left); el.classList.toggle('low', left <= 60000 && left > 15000); el.classList.toggle('crit', left <= 15000); }
+    if (left <= 0){ finish('time'); return; }
+  }
+  if (Q.s.qt){
+    left = T.qStartedAt + Q.s.qt * 1000 - now; el = $('#qt');
+    if (el){ el.textContent = fmtClock(left) + ' left'; el.classList.toggle('low', left <= 10000 && left > 5000); el.classList.toggle('crit', left <= 5000); }
+    if (left <= 0) advance(true);
+  }
+}
+
+/* ----- calculator (basic + scientific). Uses its own math parser, never eval. ----- */
+const CALC = {open:false, mode:'basic', expr:'', last:'', ans:null, justEval:false, err:'', deg:true, second:false, hot:false};
+const calcAllowed = () => !!(Q && Q.s && (Q.s.ca === 'basic' || Q.s.ca === 'sci'));
+const CALC_FN_END = /(asin|acos|atan|sin|cos|tan|ln|log|sqrt|cbrt)\($/;
+function calcRoot(){
+  let r = document.getElementById('calc-root');
+  if (!r){ r = document.createElement('div'); r.id = 'calc-root'; document.body.appendChild(r); r.addEventListener('click', onCalcClick); }
+  return r;
+}
+const calcPretty = s => String(s).replace(/asin\(/g, 'sin⁻¹(').replace(/acos\(/g, 'cos⁻¹(').replace(/atan\(/g, 'tan⁻¹(')
+  .replace(/sqrt\(/g, '√(').replace(/cbrt\(/g, '∛(').replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−');
+function calcTokens(s){
+  const t = []; let i = 0;
+  while (i < s.length){
+    const c = s[i];
+    if (/[0-9.]/.test(c)){
+      let j = i; while (j < s.length && /[0-9.]/.test(s[j])) j++;
+      const num = s.slice(i, j);
+      if (num === '.' || (num.match(/\./g) || []).length > 1) throw new Error('bad');
+      t.push({t:'n', v:parseFloat(num)}); i = j; continue;
+    }
+    if (c === 'π'){ t.push({t:'n', v:Math.PI}); i++; continue; }
+    const m = s.slice(i).match(/^(asin|acos|atan|sin|cos|tan|ln|log|sqrt|cbrt)/);
+    if (m){ t.push({t:'f', v:m[1]}); i += m[1].length; continue; }
+    if (c === 'e'){ t.push({t:'n', v:Math.E}); i++; continue; }
+    if ('+-*/^()!%'.indexOf(c) > -1){ t.push({t:'o', v:c}); i++; continue; }
+    throw new Error('bad');
+  }
+  return t;
+}
+function calcEval(src, deg){
+  const opens = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length;
+  if (opens < 0) throw new Error('bad');
+  const T = calcTokens(src + ')'.repeat(opens));
+  let p = 0;
+  const peek = () => T[p], next = () => T[p++];
+  const isOp = (tk, ops) => tk && tk.t === 'o' && ops.indexOf(tk.v) > -1;
+  const starts = tk => tk && (tk.t === 'n' || tk.t === 'f' || (tk.t === 'o' && tk.v === '('));
+  const toRad = x => deg ? x * Math.PI / 180 : x, fromRad = x => deg ? x * 180 / Math.PI : x;
+  const tiny = x => Math.abs(x) < 1e-12 ? 0 : x;
+  function fact(n){
+    if (n < 0 || Math.abs(n - Math.round(n)) > 1e-9) return NaN;
+    n = Math.round(n); if (n > 170) return Infinity;
+    let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+  }
+  function fn(name, a){
+    switch (name){
+      case 'sin': return tiny(Math.sin(toRad(a)));
+      case 'cos': return tiny(Math.cos(toRad(a)));
+      case 'tan': if (deg && Math.abs(((a % 180) + 180) % 180 - 90) < 1e-9) return NaN; return tiny(Math.tan(toRad(a)));
+      case 'asin': return a < -1 || a > 1 ? NaN : fromRad(Math.asin(a));
+      case 'acos': return a < -1 || a > 1 ? NaN : fromRad(Math.acos(a));
+      case 'atan': return fromRad(Math.atan(a));
+      case 'ln': return a <= 0 ? NaN : Math.log(a);
+      case 'log': return a <= 0 ? NaN : Math.log10(a);
+      case 'sqrt': return a < 0 ? NaN : Math.sqrt(a);
+      case 'cbrt': return Math.cbrt(a);
+    }
+    return NaN;
+  }
+  function expr(){ let v = term(); while (isOp(peek(), '+-')){ const o = next().v, r = term(); v = o === '+' ? v + r : v - r; } return v; }
+  function term(){
+    let v = unary();
+    for (;;){
+      const tk = peek();
+      if (isOp(tk, '*/')){ next(); const r = unary(); if (tk.v === '/' && r === 0) throw new Error('div0'); v = tk.v === '*' ? v * r : v / r; }
+      else if (starts(tk)) v = v * unary();
+      else break;
+    }
+    return v;
+  }
+  function unary(){ const tk = peek(); if (isOp(tk, '+-')){ next(); const v = unary(); return tk.v === '-' ? -v : v; } return power(); }
+  function power(){ const b = postfix(); if (isOp(peek(), '^')){ next(); return Math.pow(b, unary()); } return b; }
+  function postfix(){ let v = primary(); for (;;){ const tk = peek(); if (isOp(tk, '!')){ next(); v = fact(v); } else if (isOp(tk, '%')){ next(); v = v / 100; } else break; } return v; }
+  function primary(){
+    const tk = next(); if (!tk) throw new Error('bad');
+    if (tk.t === 'n') return tk.v;
+    if (isOp(tk, '(')){ const v = expr(); if (!isOp(next(), ')')) throw new Error('bad'); return v; }
+    if (tk.t === 'f'){ if (!isOp(next(), '(')) throw new Error('bad'); const a = expr(); if (!isOp(next(), ')')) throw new Error('bad'); return fn(tk.v, a); }
+    throw new Error('bad');
+  }
+  const v = expr();
+  if (p !== T.length) throw new Error('bad');
+  return v;
+}
+function calcFmt(x){
+  if (typeof x !== 'number' || !isFinite(x)) return null;
+  if (x === 0) return '0';
+  const ax = Math.abs(x);
+  if (ax >= 1e15 || ax < 1e-9) return x.toExponential(8).replace(/\.?0+e/, 'e');
+  return String(parseFloat(x.toPrecision(12)));
+}
+function calcToExpr(x){ const f = calcFmt(x) || '0'; return f.indexOf('e') > -1 ? '(' + f.replace(/e\+?/, '*10^(') + '))' : f; }
+function calcPress(k){
+  let e = CALC.expr;
+  const digit = /^[0-9.]$/.test(k);
+  if (k === 'C'){ CALC.expr = ''; CALC.last = ''; CALC.justEval = false; CALC.err = ''; return calcScreen(); }
+  if (k === 'back'){
+    if (CALC.justEval){ CALC.expr = ''; CALC.justEval = false; }
+    else { const m = e.match(CALC_FN_END); CALC.expr = m ? e.slice(0, -m[0].length) : e.slice(0, -1); }
+    CALC.err = ''; return calcScreen();
+  }
+  if (k === 'deg'){ CALC.deg = !CALC.deg; return renderCalc(); }
+  if (k === '2nd'){ CALC.second = !CALC.second; return renderCalc(); }
+  if (k === '='){
+    if (!e) return;
+    try {
+      const v = calcEval(e, CALC.deg);
+      if (calcFmt(v) == null) throw new Error('nan');
+      CALC.last = e; CALC.ans = v; CALC.expr = calcToExpr(v); CALC.justEval = true; CALC.err = '';
+    } catch (er){ CALC.err = er && er.message === 'div0' ? 'Can’t divide by 0' : 'That doesn’t work. Check it and try again.'; }
+    return calcScreen();
+  }
+  CALC.err = '';
+  if (CALC.justEval){
+    e = (digit || k === '(' || k === 'π' || k === 'e' || /\($/.test(k)) ? '' : calcToExpr(CALC.ans);
+    CALC.justEval = false;
+  }
+  if (digit){
+    const tail = e.match(/[0-9.]*$/)[0];
+    if (k === '.' && tail.indexOf('.') > -1) return;
+    if (k === '.' && tail === '') e += '0';
+    e += k;
+  } else if ('+*/^'.indexOf(k) > -1){
+    if (e === '') e = '0';
+    if (/[+\-*/^]$/.test(e)) e = e.slice(0, -1);
+    e += k;
+  } else if (k === '-'){
+    if (/[+\-]$/.test(e)) e = e.slice(0, -1);
+    e += '-';
+  } else if (k === 'neg'){
+    const m = e.match(/(\(-)?([0-9.]+|π|e)$/);
+    if (m) e = m[1] ? e.slice(0, -m[0].length) + m[2] : e.slice(0, -m[2].length) + '(-' + m[2];
+    else e += '(-';
+  } else if (k === 'sq') e += '^2';
+  else if (k === 'cube') e += '^3';
+  else if (k === 'inv') e += '^(-1)';
+  else e += k;
+  if (e.length > 200) return;
+  CALC.expr = e;
+  calcScreen();
+}
+function calcScreen(){
+  const top = $('#calc-top'), main = $('#calc-main');
+  if (!top || !main) return;
+  main.classList.toggle('err', !!CALC.err);
+  if (CALC.err){ top.textContent = calcPretty(CALC.expr); main.textContent = CALC.err; return; }
+  if (CALC.justEval){ top.textContent = calcPretty(CALC.last) + ' ='; main.textContent = calcFmt(CALC.ans); }
+  else {
+    main.textContent = calcPretty(CALC.expr) || '0';
+    let prev = '';
+    if (/[+\-*/^!%(πe]|[a-z]/.test(CALC.expr.replace(/^-/, ''))){
+      try { const f = calcFmt(calcEval(CALC.expr, CALC.deg)); if (f != null) prev = '= ' + f; } catch (er){}
+    }
+    top.textContent = prev;
+  }
+  main.scrollLeft = main.scrollWidth;
+}
+const CALC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>';
+function renderCalc(){
+  const r = calcRoot();
+  const show = MODE === 'taker' && calcAllowed() && active();
+  document.body.classList.toggle('has-calc', show);
+  document.body.classList.toggle('calc-open', show && CALC.open);
+  if (!show){ r.innerHTML = ''; return; }
+  const sciOK = Q.s.ca === 'sci';
+  if (!sciOK) CALC.mode = 'basic';
+  const sci = CALC.mode === 'sci', s2 = CALC.second;
+  const K = (k, label, cls, aria) => '<button type="button" class="ck' + (cls ? ' ' + cls : '') + '" data-k="' + esc(k) + '"' + (aria ? ' aria-label="' + esc(aria) + '"' : '') + '>' + label + '</button>';
+  const sciKeys = '<div class="calc-sci">' +
+    K('2nd', '2nd', 'fn' + (s2 ? ' on' : ''), 'Second functions') + K('(', '(', 'fn') + K(')', ')', 'fn') + K('deg', CALC.deg ? 'DEG' : 'RAD', 'fn', 'Switch between degrees and radians') +
+    (s2 ? K('asin(', 'sin⁻¹', 'fn') + K('acos(', 'cos⁻¹', 'fn') + K('atan(', 'tan⁻¹', 'fn') : K('sin(', 'sin', 'fn') + K('cos(', 'cos', 'fn') + K('tan(', 'tan', 'fn')) +
+    K('^', 'xʸ', 'fn', 'Power') +
+    (s2 ? K('cube', 'x³', 'fn', 'Cube') + K('cbrt(', '∛x', 'fn', 'Cube root') + K('e^(', 'eˣ', 'fn', 'e to a power') + K('10^(', '10ˣ', 'fn', '10 to a power')
+        : K('sq', 'x²', 'fn', 'Square') + K('sqrt(', '√x', 'fn', 'Square root') + K('ln(', 'ln', 'fn', 'Natural log') + K('log(', 'log', 'fn', 'Log base 10')) +
+    K('π', 'π', 'fn', 'Pi') + K('e', 'e', 'fn') + K('!', 'x!', 'fn', 'Factorial') + K('inv', '1/x', 'fn', 'One over x') + '</div>';
+  const basicKeys = '<div class="calc-keys">' +
+    K('C', 'C', 'fn', 'Clear') + K('back', '⌫', 'fn', 'Delete') + K('%', '%', 'op', 'Percent') + K('/', '÷', 'op', 'Divide') +
+    K('7', '7') + K('8', '8') + K('9', '9') + K('*', '×', 'op', 'Times') +
+    K('4', '4') + K('5', '5') + K('6', '6') + K('-', '−', 'op', 'Minus') +
+    K('1', '1') + K('2', '2') + K('3', '3') + K('+', '+', 'op', 'Plus') +
+    K('neg', '±', '', 'Make negative') + K('0', '0') + K('.', '.', '', 'Decimal point') + K('=', '=', 'eq', 'Equals') + '</div>';
+  r.innerHTML = '<button type="button" class="calc-fab" data-calc="toggle" aria-expanded="' + CALC.open + '">' + CALC_ICON + (CALC.open ? 'Hide calculator' : 'Calculator') + '</button>' +
+    (CALC.open ? '<div class="calc noselect' + (sci ? ' sci' : '') + '" role="dialog" aria-label="Calculator">' +
+      '<div class="calc-head"><b>Calculator</b>' +
+        (sciOK ? '<span class="calc-seg"><button type="button" data-calc="basic" class="' + (sci ? '' : 'on') + '">Basic</button><button type="button" data-calc="sci" class="' + (sci ? 'on' : '') + '">Scientific</button></span>' : '') +
+        '<button type="button" class="calc-x" data-calc="close" aria-label="Close calculator">✕</button></div>' +
+      '<div class="calc-screen" aria-live="polite"><div class="calc-top" id="calc-top"></div><div class="calc-main" id="calc-main">0</div></div>' +
+      (sci ? sciKeys : '') + basicKeys + '</div>' : '');
+  calcScreen();
+}
+function onCalcClick(e){
+  if (!active()) return;
+  const c = e.target.closest('[data-calc]'), k = e.target.closest('[data-k]');
+  if (c){
+    const a = c.dataset.calc;
+    if (a === 'toggle') CALC.open = !CALC.open; else if (a === 'close') CALC.open = false; else CALC.mode = a;
+    CALC.hot = CALC.open; renderCalc(); return;
+  }
+  if (k) calcPress(k.dataset.k);
+}
+function calcHot(e){ CALC.hot = !!(CALC.open && e.target.closest && e.target.closest('#calc-root')); }
+function calcKey(e){
+  if (!CALC.open || !CALC.hot || !active() || modalRoot.firstChild || e.ctrlKey || e.metaKey || e.altKey) return;
+  const map = {'Enter':'=', '=':'=', 'Backspace':'back', 'Delete':'C', 'Escape':'C', 'x':'*', 'X':'*', '*':'*', '/':'/', '+':'+', '-':'-', '^':'^', '(':'(', ')':')', '%':'%', '!':'!', '.':'.', ',':'.'};
+  const k = /^[0-9]$/.test(e.key) ? e.key : map[e.key];
+  if (k == null) return;
+  e.preventDefault(); e.stopPropagation();
+  calcPress(k);
+}
+
+/* ----- leaving-the-page detection ----- */
+function onVis(){ if (document.visibilityState === 'hidden') goneAway(); else cameBack(); }
+function onWinBlur(e){ if (e.target === window) goneAway(); }
+function onWinFocus(e){ if (e.target === window) cameBack(); }
+function onPageHide(){ goneAway(); }
+function block(e){ if (active()) e.preventDefault(); }
+function blockPaste(e){ if (active()){ e.preventDefault(); toast('Pasting is turned off for this quiz.'); } }
+function onKey(e){
+  if (!active() || modalRoot.firstChild) return;
+  const next = $('#next'); if (!next) return;
+  const ae = document.activeElement;
+  if (e.key === 'Enter'){
+    if (ae && ae.tagName === 'TEXTAREA') return;
+    if (!next.disabled){ e.preventDefault(); next.click(); }
+    return;
+  }
+  if (/^[1-9]$/.test(e.key) && !(ae && (ae.tagName === 'INPUT' && ae.type === 'text' || ae.tagName === 'TEXTAREA'))){
+    const inp = $$('.choice input')[+e.key - 1];
+    if (inp){ inp.checked = inp.type === 'checkbox' ? !inp.checked : true; inp.dispatchEvent(new Event('change')); }
+  }
+}
+function armGuards(){
+  if (guardsOn) return; guardsOn = true;
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('blur', onWinBlur);
+  window.addEventListener('focus', onWinFocus);
+  window.addEventListener('pagehide', onPageHide);
+  document.addEventListener('copy', block, true);
+  document.addEventListener('cut', block, true);
+  document.addEventListener('paste', blockPaste, true);
+  document.addEventListener('contextmenu', block, true);
+  document.addEventListener('dragstart', block, true);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('keydown', calcKey, true);
+  document.addEventListener('pointerdown', calcHot, true);
+  tickId = setInterval(tick, 250);
+}
+function disarmGuards(){
+  if (!guardsOn) return; guardsOn = false;
+  document.removeEventListener('visibilitychange', onVis);
+  window.removeEventListener('blur', onWinBlur);
+  window.removeEventListener('focus', onWinFocus);
+  window.removeEventListener('pagehide', onPageHide);
+  document.removeEventListener('copy', block, true);
+  document.removeEventListener('cut', block, true);
+  document.removeEventListener('paste', blockPaste, true);
+  document.removeEventListener('contextmenu', block, true);
+  document.removeEventListener('dragstart', block, true);
+  document.removeEventListener('keydown', onKey);
+  document.removeEventListener('keydown', calcKey, true);
+  document.removeEventListener('pointerdown', calcHot, true);
+  clearInterval(tickId);
+}
+function goneAway(){ if (!active() || T.awayAt) return; T.awayAt = Date.now(); saveT(); }
+function cameBack(){
+  if (!active() || !T.awayAt) return;
+  if (document.visibilityState !== 'visible') return;
+  const dur = Date.now() - T.awayAt;
+  T.awayAt = null;
+  if (dur < AWAY_MIN_MS){ saveT(); return; }
+  T.leaves.push({at:Date.now() - dur, dur});
+  saveT();
+  const lv = $('#lv'); if (lv) lv.textContent = T.leaves.length;
+  tick();
+  if (active()) leaveCheck(false);
+}
+function leaveCheck(reload){
+  const used = T.leaves.length, allowed = Q.s.lv;
+  if (used > allowed){ finish('left'); return; }
+  const rest = allowed - used;
+  const m = openModal('<div class="warn-icon">!</div><h2>' + (reload ? 'The quiz page was reloaded' : 'You left the quiz page') + '</h2>' +
+    '<p>' + (reload ? 'Reloading or closing the page counts as leaving. ' : '') + 'That’s ' + used + ' out of ' + allowed + ' allowed.</p>' +
+    '<p><b>' + (rest === 0 ? 'If you leave again, your quiz will be submitted automatically.' : 'You can leave ' + plural(rest, 'more time') + ' before the quiz submits automatically.') + '</b></p>' +
+    '<div class="row end"><button class="btn primary" data-m="ok">Back to the quiz</button></div>', {dismissable:false, kind:'warn'});
+  const b = $('[data-m=ok]', m); b.onclick = closeModal; b.focus();
+}
+
+/* ----- finishing ----- */
+function finish(reason){
+  if (!active()) return;
+  const qi = T.order[T.pos];
+  if (!(qi in T.answers)) T.answers[qi] = hasDraft() ? T.draft : null;
+  T.finished = true; T.awayAt = null;
+  CALC.open = false;
+  disarmGuards(); closeModal(); renderCalc();
+  const res = grade(reason);
+  if (!preview){ ls.set(takenKey, res); ls.del(progKey); }
+  renderResult(res, false);
+  window.scrollTo(0, 0);
+  makeResultCode(res).then(code => {
+    res.code = code;
+    if (!preview) ls.set(takenKey, res);
+    const box = $('#rescode'); if (box) box.value = code;
+  });
+}
+function grade(reason){
+  let score = 0, total = 0, manual = 0;
+  const items = T.order.map((qi, idx) => {
+    const q = Q.q[qi], a = T.answers[qi], has = hasAnswer(q, a);
+    const ok = gradeOne(q, a);
+    total += q.p;
+    if (ok === true) score += q.p;
+    if (ok === null) manual += q.p;
+    const it = {n:idx + 1, k:q.k, y:q.y, text:q.x, v:has ? a : null, ok, p:q.p};
+    if (has && q.y === 'mc') it.t = q.o[a];
+    if (has && q.y === 'cb') it.t = a.map(i => q.o[i]);
+    return it;
+  });
+  const pct = total ? Math.round(score / total * 1000) / 10 : 0, pp = Q.s.pp;
+  let pass = null;
+  if (pp){
+    if (pct >= pp) pass = true;
+    else if (manual && (score + manual) / total * 100 >= pp) pass = 'pending';
+    else pass = false;
+  }
+  return {quiz:Q.t, qid:Q.id, name:T.name, score, total, manual, pct, pass, passPct:pp, reason, startedAt:T.startedAt, endedAt:Date.now(),
+    leaves:T.leaves.length, awayMs:T.leaves.reduce((s, l) => s + (l.dur || 0), 0), reveal:!!Q.s.rv, items, code:''};
+}
+async function makeResultCode(r){
+  const body = {v:1, q:Q.id, t:Q.t, n:r.name, s:r.startedAt, e:r.endedAt, r:r.reason, l:r.leaves, w:r.awayMs,
+    it:r.items.map(it => { const o = {k:it.k, y:it.y, v:it.v, ok:it.ok, p:it.p}; if (it.t != null) o.t = it.t; return o; })};
+  body.x = cyrb53(JSON.stringify(body) + '|' + body.q, 5);
+  return 'QZ1-' + await encodeObj(body);
+}
+const answerText = it => it.v == null ? null : (it.y === 'mc' ? it.t : it.y === 'cb' ? (it.t || []).join(', ') : String(it.v));
+function resultText(r){
+  const lines = ['Quiz: ' + r.quiz, 'Name: ' + r.name, 'Score: ' + r.score + '/' + r.total + ' (' + r.pct + '%)' + (r.manual ? ' + up to ' + r.manual + ' points from written answers' : '')];
+  if (r.pass != null) lines.push('Result: ' + (r.pass === true ? 'PASSED' : r.pass === 'pending' ? 'Waiting on grading' : 'DID NOT PASS') + ' (needed ' + r.passPct + '%)');
+  lines.push('How it ended: ' + (REASONS[r.reason] || 'Submitted'));
+  lines.push('Time used: ' + fmtDur(r.endedAt - r.startedAt));
+  lines.push('Left the page: ' + plural(r.leaves, 'time') + (r.leaves ? ' (' + fmtDur(r.awayMs) + ' away)' : ''));
+  lines.push('Finished: ' + fmtDate(r.endedAt));
+  lines.push('Questions: ' + r.items.map(it => it.n + (it.ok === true ? '✓' : it.ok === false ? '✗' : '✎')).join(' '));
+  const written = r.items.filter(it => it.y === 'la' && it.v);
+  if (written.length){ lines.push(''); lines.push('Written answers:'); written.forEach(it => lines.push(it.n + '. ' + it.v)); }
+  if (r.code){ lines.push(''); lines.push('Results code (paste this into Quizzin’):'); lines.push(r.code); }
+  return lines.join('\n');
+}
+function renderResult(r, already){
+  const cls = r.pass === true ? 'good' : r.pass === false ? 'bad' : '';
+  const canRetake = Q && Q.s.rt;
+  app.innerHTML = brandBar() + '<div class="taker">' + previewBar() + '<section class="card result">' +
+    (already ? '<p class="pill">You already took this quiz on this device.</p>' : '') +
+    '<p class="muted small upper">' + esc(r.quiz) + '</p><h1>' + esc(r.name) + '</h1>' +
+    '<div class="score ' + cls + '"><span class="big">' + r.score + '</span><span class="of">/ ' + r.total + '</span></div>' +
+    '<div class="pct">' + r.pct + '%</div>' +
+    (r.manual ? '<div class="pending-note">+ up to ' + plural(r.manual, 'point') + ' from written answers, graded later</div><br>' : '') +
+    (r.pass != null ? '<div class="verdict ' + (r.pass === true ? 'good' : r.pass === 'pending' ? 'pend' : 'bad') + '">' + (r.pass === true ? 'Passed' : r.pass === 'pending' ? 'Waiting on grading' : 'Did not pass') + ' <span>(needed ' + r.passPct + '%)</span></div>' : '') +
+    '<dl class="stats">' +
+      '<div><dt>How it ended</dt><dd>' + esc(REASONS[r.reason] || 'Submitted') + '</dd></div>' +
+      '<div><dt>Time used</dt><dd>' + fmtDur(r.endedAt - r.startedAt) + '</dd></div>' +
+      '<div><dt>Left the page</dt><dd>' + plural(r.leaves, 'time') + (r.leaves ? ' (' + fmtDur(r.awayMs) + ' away)' : '') + '</dd></div>' +
+      '<div><dt>Finished</dt><dd>' + esc(fmtDate(r.endedAt)) + '</dd></div></dl>' +
+    (r.reveal ? '<h3>Your answers</h3><ol class="review">' + r.items.map(it => {
+      const cl = it.ok === true ? 'ok' : it.ok === false ? 'no' : 'pend', mk = it.ok === true ? '✓' : it.ok === false ? '✗' : '✎';
+      const a = answerText(it);
+      return '<li class="' + cl + '"><span class="mark">' + mk + '</span><div class="rv"><div class="rq">' + it.n + '. ' + esc(it.text) + '</div>' +
+        '<div class="ra">Your answer: ' + (a == null ? '<i>No answer</i>' : esc(a)) + (it.ok === null ? ' <i>(graded later)</i>' : '') + '</div></div></li>';
+    }).join('') + '</ol>' : '') +
+    '<div class="codebox"><label for="rescode">Your results code</label><textarea id="rescode" rows="3" readonly>' + esc(r.code || 'Making your code…') + '</textarea>' +
+      '<p class="hint">Send this to whoever gave you the quiz so they can see your answers.</p></div>' +
+    '<div class="row center"><button class="btn primary" id="cp">Copy results</button>' + (canRetake ? '<button class="btn" id="again">Take it again</button>' : '') + '</div>' +
+    '</section>' + brandFoot() + '</div>';
+  const box = $('#rescode'); box.addEventListener('focus', () => box.select());
+  $('#cp').onclick = () => {
+    const go = () => copyText(resultText(r)).then(ok => toast(ok ? 'Results copied. Paste them in a message.' : 'Copy didn’t work. Take a screenshot instead.'));
+    if (r.code) go(); else makeResultCode(r).then(c => { r.code = c; box.value = c; go(); });
+  };
+  const again = $('#again');
+  if (again) again.onclick = () => { ls.del(takenKey); T = null; renderIntro(); window.scrollTo(0, 0); };
+}
+
+/* =========================================================
+   START
+   ========================================================= */
+window.addEventListener('hashchange', () => {
+  if (MODE === 'taker' || /^#(q=|pq=|preview)/.test(location.hash)){ location.reload(); return; }
+  route();
+});
+(async function boot(){
+  const emb = document.getElementById(EMBED_ID);
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (emb){ let d = null; try { d = JSON.parse(emb.textContent).d; } catch (e){} startTaker(d, false); return; }
+  if (params.get('q')){ startTaker(params.get('q'), false); return; }
+  if (params.get('pq')){ startTaker(params.get('pq'), true); return; }
+  if (location.hash === '#preview'){
+    const rec = await DB.get('kv', 'preview').catch(() => null);
+    previewQid = rec && rec.qid ? rec.qid : '';
+    startTaker(rec && rec.d, true); return;
+  }
+  MODE = 'app';
+  bindApp();
+  try { await migrateOld(); } catch (e){}
+  route();
+})();
+
+})();
+</script>
+</body>
+</html>
